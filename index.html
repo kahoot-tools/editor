@@ -462,8 +462,9 @@ footer p{color:var(--muted);font-size:14px}
 .statrow{display:flex;align-items:center;gap:12px;margin-top:4px}.statrow .stat{margin-top:0}
 .top .row{padding-block:10px;flex-wrap:wrap}
 @media (min-width:861px){.top .row{flex-wrap:nowrap}.topnav{flex-wrap:nowrap;flex:none}.topnav a{white-space:nowrap}.brand{flex:none}}
+.topnav .tbox-m a{white-space:nowrap}
 @media (min-width:861px) and (max-width:1180px){.sc-l{display:none}}
-@media (min-width:861px) and (max-width:1060px){.top .dl .btn .full{display:none}.top .dl .btn .short{display:inline}.topnav a{padding:6px 7px}}
+@media (min-width:861px) and (max-width:1060px){.top .dl .btn .full{display:none}.top .dl .btn .short{display:inline}.topnav a,.topnav .tbox-b{padding:6px 7px}}
 @media (min-width:861px) and (max-width:960px){.savechip{display:none}}
 @media (max-width:860px){.topnav{order:5;width:100%;margin-left:-10px}}
 .top .dl .btn{padding:10px 14px;font-size:14px}
@@ -471,6 +472,13 @@ footer p{color:var(--muted);font-size:14px}
 .topnav{display:flex;gap:2px;flex-wrap:wrap;margin-left:6px}
 .topnav a{color:var(--ink);text-decoration:none;font-weight:700;font-size:14.5px;padding:6px 10px;border-radius:10px}
 .topnav a:hover{background:var(--accent-soft);color:var(--accent)}
+.tbox{position:relative;display:inline-flex}
+.tbox-b{font:inherit;color:var(--ink);background:none;border:0;cursor:pointer;font-weight:700;font-size:14.5px;padding:6px 10px;border-radius:10px;white-space:nowrap}
+.tbox-b .car{font-size:11px;opacity:.6}
+.tbox-b:hover,.tbox.open .tbox-b{background:var(--accent-soft);color:var(--accent)}
+.tbox-m{display:none;position:absolute;top:100%;left:0;min-width:170px;margin-top:4px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px;flex-direction:column;box-shadow:0 10px 26px rgba(40,20,70,.16);z-index:60}
+.tbox.open .tbox-m{display:flex}
+@media (hover:hover) and (min-width:861px){.tbox:hover .tbox-m{display:flex}.tbox-m::before{content:'';position:absolute;left:0;right:0;top:-6px;height:6px}}
 .rules{font-size:13.5px;color:var(--muted);background:var(--sunken);border-radius:10px;padding:8px 12px;max-width:560px}
 .rules b{color:var(--accent)}
 .gmedia{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
@@ -696,7 +704,7 @@ footer p{color:var(--muted);font-size:14px}
 /* 字體：Noto Sans TC，內文不加粗；只有主標題與下載鈕加粗 */
 body,button,input,select,textarea,.timepill,.timepill select{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
 *{font-weight:400!important}
-:is(h1,h2,h3,b,strong,.btn,.mode b,.qbox textarea,.ans input,.jitem input,.ta-main input,.seg button,.mini-btn,.set,.sp-lb,.titlerow label,.qbadge,.timepill,.hl,.tn,.extra-t,.gs-t,.topnav a,.brand){font-weight:500!important}
+:is(h1,h2,h3,b,strong,.btn,.mode b,.qbox textarea,.ans input,.jitem input,.ta-main input,.seg button,.mini-btn,.set,.sp-lb,.titlerow label,.qbadge,.timepill,.hl,.tn,.extra-t,.gs-t,.topnav a,.tbox-b,.brand){font-weight:500!important}
 :is(.kbox,.kmini){font-weight:900!important}
 .banner h1>span:last-child{font-weight:900!important}
 :is(#dlExcel,#dlZip,#dlExcel *,#dlZip *){font-weight:700!important}
@@ -859,6 +867,7 @@ body,button,input,select,textarea,.timepill,.timepill select{font-family:"Noto S
   .navmenu{display:grid}
   .topnav{display:none;position:absolute;top:calc(100% - 4px);left:8px;width:auto;margin:0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px;flex-direction:column;box-shadow:0 10px 26px rgba(40,20,70,.16);z-index:50;order:0}
   .top.navopen .topnav{display:flex}
+  .tbox{flex-direction:column}.tbox-b{text-align:left}.tbox-b .car{display:none}.tbox-b:hover{background:none;color:var(--ink)}.tbox-m{display:flex;position:static;box-shadow:none;border:0;margin:0;padding:0 0 0 14px;min-width:0}
   .brand{white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
   .brand .mini{display:none}
   .ed-head{align-items:stretch;gap:8px}
@@ -1069,7 +1078,8 @@ body,button,input,select,textarea,.timepill,.timepill select{font-family:"Noto S
     <a class="brand" href="#" aria-label="回到頂端"><span class="mini" aria-hidden="true"><i style="background:#E21B3C"></i><i style="background:#1368CE"></i><i style="background:#D89E00"></i><i style="background:#26890C"></i></span><span class="kmini">Kahoot</span>題目製作編輯器</a>
     <button type="button" class="navmenu" id="navMenu" aria-label="參考連結選單" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <nav class="topnav" aria-label="參考連結"><a href="guide.html" id="guideOpen" target="_blank" rel="noopener">📖 使用說明</a><a href="https://kahoot-tools.github.io/info/#bank" id="bankOpen" target="_blank" rel="noopener">📚 參考題庫</a>
-    <a href="https://kahoot-tools.github.io/info/#make-notes" target="_blank" rel="noopener">📋 題目設定注意事項</a></nav>
+    <a href="https://kahoot-tools.github.io/info/#make-notes" target="_blank" rel="noopener">📋 題目設定注意事項</a>
+    <span class="tbox" id="tbox"><button type="button" class="tbox-b" id="tboxBtn" aria-haspopup="true" aria-expanded="false">🧰 工具箱 <span class="car">▾</span></button><span class="tbox-m" role="menu"><a href="https://kahoot-tools.github.io/text/" target="_blank" rel="noopener" role="menuitem">🔢 字數計算機</a><a href="https://kahoot-tools.github.io/text/maker.html" target="_blank" rel="noopener" role="menuitem">🖼️ 題目圖片製作</a></span></span></nav>
     <div class="grow"></div>
     <span class="savechip" id="saveChip"></span>
     <div class="dl">
@@ -1234,7 +1244,7 @@ body,button,input,select,textarea,.timepill,.timepill select{font-family:"Noto S
     </div>
   </div>
   <p class="disclaimer">此題目製作編輯器供尚未取得帳號權限之使用者方便製作題目和轉檔，與 Kahoot 官方網站上的編輯畫面和功能無法完全相同，若已有註冊帳號或收到帳號，請直接於 Kahoot 後台編輯。預覽畫面僅供參考，實際遊戲畫面請從帳號內查看。</p>
-  <div class="copyright">skyeva / 羿璇（小天）製作　© 2026 skyeva. All rights reserved.<span class="ver">　版本 v2026.11.27f</span></div>
+  <div class="copyright">skyeva / 羿璇（小天）製作　© 2026 skyeva. All rights reserved.<span class="ver">　版本 v2026.12.01a</span></div>
 </footer>
 
 <div class="fbbg" id="fbbg"><div class="fb-panel" role="dialog" aria-modal="true" aria-label="意見反饋">
@@ -4374,6 +4384,8 @@ async function openFinish(force){
 $('#resumeBtn').onclick=()=>setView('edit');
 $('#navMenu').onclick=e=>{e.stopPropagation();const t=$('#top');const o=!t.classList.contains('navopen');t.classList.toggle('navopen',o);$('#navMenu').setAttribute('aria-expanded',o)};
 document.addEventListener('click',e=>{if(!e.target.closest('.topnav,#navMenu'))$('#top').classList.remove('navopen')});
+$('#tboxBtn').onclick=e=>{e.stopPropagation();const t=$('#tbox');const on=!t.classList.contains('open');t.classList.toggle('open',on);$('#tboxBtn').setAttribute('aria-expanded',on)};
+document.addEventListener('click',e=>{if(!e.target.closest('#tboxBtn')){$('#tbox').classList.remove('open');$('#tboxBtn').setAttribute('aria-expanded','false')}});
 $('#side').addEventListener('click',e=>{if(e.target.id==='side'&&S.setOpen){S.setOpen=false;openMenu=null;renderSide();document.body.classList.remove('sheet');save()}});
 const TITLE_PH=$('#gTitle').placeholder;
 const syncPh=()=>{$('#gTitle').placeholder=isRow()?'例：快問快答挑戰賽':TITLE_PH};
