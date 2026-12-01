@@ -1244,7 +1244,7 @@ body,button,input,select,textarea,.timepill,.timepill select{font-family:"Noto S
     </div>
   </div>
   <p class="disclaimer">此題目製作編輯器供尚未取得帳號權限之使用者方便製作題目和轉檔，與 Kahoot 官方網站上的編輯畫面和功能無法完全相同，若已有註冊帳號或收到帳號，請直接於 Kahoot 後台編輯。預覽畫面僅供參考，實際遊戲畫面請從帳號內查看。</p>
-  <div class="copyright">skyeva / 羿璇（小天）製作　© 2026 skyeva. All rights reserved.<span class="ver">　版本 v2026.12.01a</span></div>
+  <div class="copyright">skyeva / 羿璇（小天）製作　© 2026 skyeva. All rights reserved.<span class="ver">　版本 v2026.12.01b</span></div>
 </footer>
 
 <div class="fbbg" id="fbbg"><div class="fb-panel" role="dialog" aria-modal="true" aria-label="意見反饋">
@@ -1481,7 +1481,7 @@ function updateModeText(){
 
 /* ================= 解析 ================= */
 /* ======== PARSER-START ======== */
-function normalize(s){return s.replace(/[\uFF01-\uFF5E]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/\u3000/g,' ')}
+function normalize(s){return s.replace(/[\uFF01-\uFF5E]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/\u3000/g,' ').replace(/[⑴-⑹❶-❻➀-➅⓵-⓺]/g,c=>{const k=c.charCodeAt(0);return '①②③④⑤⑥'[k-(k>=0x24F5?0x24F5:k>=0x2780?0x2780:k>=0x2776?0x2776:0x2474)]||c})}
 function blankRange(str,s,e){return str.slice(0,s)+' '.repeat(e-s)+str.slice(e)}
 function cleanPart(s){
   s=s.replace(/\r\n?|[\u2028\u2029\v\f]/g,'\n');
@@ -2665,6 +2665,30 @@ async function readKahootPdf(pdf,setSt){
   }
   return out.length?{questions:out,title,kahootPdf:true}:null;
 }
+// PDF 一頁裡每段字是否有標色（黃色等底色，或紅、藍等彩色字）
+async function pdfMarks(page,items){
+  const vp=page.getViewport({scale:1.5});const cv=document.createElement('canvas');cv.width=Math.ceil(vp.width);cv.height=Math.ceil(vp.height);
+  const ctx=cv.getContext('2d',{willReadFrequently:true});ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);
+  await page.render({canvasContext:ctx,viewport:vp}).promise;
+  const d=ctx.getImageData(0,0,cv.width,cv.height).data,W=cv.width,H=cv.height;
+  const res=items.map(it=>{
+    if(!it.transform||!it.str||!it.str.trim()||/[?？]/.test(it.str)) return false;
+    const t=pdfjsLib.Util.transform(vp.transform,it.transform);const fh=Math.hypot(t[2],t[3])||12;
+    const x0=Math.max(0,Math.floor(t[4])),x1=Math.min(W-1,Math.ceil(t[4]+(it.width||0)*1.5)),y0=Math.max(0,Math.floor(t[5]-fh*.9)),y1=Math.min(H-1,Math.ceil(t[5]+fh*.15));
+    if(x1-x0<2||y1-y0<2) return false;
+    let tot=0,white=0,col=0,colTxt=0;const sx=Math.max(1,(x1-x0)/40),sy=Math.max(1,(y1-y0)/10);
+    for(let y=y0;y<=y1;y+=sy)for(let x=x0;x<=x1;x+=sx){const i=(Math.floor(y)*W+Math.floor(x))*4,r=d[i],g=d[i+1],b=d[i+2];tot++;
+      const mx=Math.max(r,g,b),mn=Math.min(r,g,b);
+      if(mn>232){white++;continue}
+      if(mx-mn>80){if(.299*r+.587*g+.114*b>150)col++;else colTxt++}}
+    if(!tot) return false;
+    if(col/tot>.4) return true;   // 底色
+    const ink=tot-white;return ink>tot*.04&&colTxt/ink>.6&&white/tot>.4;   // 彩色字
+  });
+  // 整頁大部分字都有顏色（彩色背景、彩色排版）就不算標記
+  const n=items.filter(it=>it.str&&it.str.trim()).length,m=res.filter(Boolean).length;
+  return m&&m<n*.5?res:null;
+}
 async function readPdf(file,setSt){
   await loadScript(LIB.pdf);await loadScript(LIB.pdfw);
   pdfjsLib.GlobalWorkerOptions.workerSrc=LIB.pdfw;
@@ -2673,8 +2697,14 @@ async function readPdf(file,setSt){
   let text='';
   for(let p=1;p<=pdf.numPages;p++){
     setSt(`讀取第 ${p}/${pdf.numPages} 頁`);
-    const tc=await (await pdf.getPage(p)).getTextContent();let lastY=null;
-    for(const it of tc.items){const y=it.transform?it.transform[5]:null;if(lastY!==null&&y!==null&&Math.abs(y-lastY)>2&&!text.endsWith('\n'))text+='\n';text+=it.str;if(it.hasEOL)text+='\n';lastY=y}
+    const page=await pdf.getPage(p);const tc=await page.getTextContent();let lastY=null;
+    // 用底色或彩色字標出的答案：畫出這一頁，看每段字的背景／字色，有標色的段落前面加 ✅
+    let hl=null;if(pdf.numPages<=40){try{hl=await pdfMarks(page,tc.items)}catch(e){console.warn(e)}}
+    let prevHl=false;
+    tc.items.forEach((it,k)=>{const y=it.transform?it.transform[5]:null;if(lastY!==null&&y!==null&&Math.abs(y-lastY)>2&&!text.endsWith('\n'))text+='\n';
+      if(/\n$/.test(text)||!text) prevHl=false;
+      if(hl&&it.str.trim()){if(hl[k]&&!(prevHl&&!/^\s*[①-⑥⑴-⑹❶-❻➀-➅⓵-⓺(（]|^\s*[A-F]\s*[.、:)]/.test(it.str)))text+='✅';prevHl=!!hl[k]}
+      text+=it.str;if(it.hasEOL)text+='\n';lastY=y});
     text+='\n\n';
   }
   if(text.replace(/\s/g,'').length>=15*pdf.numPages) return text;
