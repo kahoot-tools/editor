@@ -1244,7 +1244,7 @@ body,button,input,select,textarea,.timepill,.timepill select{font-family:"Noto S
     </div>
   </div>
   <p class="disclaimer">此題目製作編輯器供尚未取得帳號權限之使用者方便製作題目和轉檔，與 Kahoot 官方網站上的編輯畫面和功能無法完全相同，若已有註冊帳號或收到帳號，請直接於 Kahoot 後台編輯。預覽畫面僅供參考，實際遊戲畫面請從帳號內查看。</p>
-  <div class="copyright">skyeva / 羿璇（小天）製作　© 2026 skyeva. All rights reserved.<span class="ver">　版本 v2026.12.01d</span></div>
+  <div class="copyright">skyeva / 羿璇（小天）製作　© 2026 skyeva. All rights reserved.<span class="ver">　版本 v2026.12.02a</span></div>
 </footer>
 
 <div class="fbbg" id="fbbg"><div class="fb-panel" role="dialog" aria-modal="true" aria-label="意見反饋">
@@ -1486,7 +1486,7 @@ function blankRange(str,s,e){return str.slice(0,s)+' '.repeat(e-s)+str.slice(e)}
 function cleanPart(s){
   s=s.replace(/\r\n?|[\u2028\u2029\v\f]/g,'\n');
   return s.replace(/([^\x00-\x7F\s\u3000\u00a0])[^\S\n]*\n[^\S\n]*/g,'$1').replace(/[^\S\n]*\n[^\S\n]*(?=[^\x00-\x7F\s\u3000\u00a0])/g,'').replace(/\s*\n\s*/g,' ').replace(/[^\S\n]+/g,' ').trim()
-    .replace(/^[\/\s:：.、)）]+/,'').replace(/[\/\s;；,，、。(（]+$/,'').trim();
+    .replace(/^[\/\s:：.、)）]+/,'').replace(/[\/\s;；,，、。(（]+$/,'').trim()||(/^[\s.。…⋯．~～]+$/.test(s)&&/[.。…⋯．]{2}/.test(s)?s.trim():'');
 }
 const CIRCLED='①②③④⑤⑥';
 const nk=s=>normalize(String(s)).replace(/\s+/g,'').toLowerCase();
@@ -1600,7 +1600,7 @@ function resolveAnswers0(raw,options){
   if(/^[1-6]{2,6}$/.test(nr)&&options.filter(Boolean).length>=2&&!on.includes(nk(nr))) return fin([...nr].map(Number));
   return [];
 }
-const MARK_RE=/✅|☑️|☑|✔️|✔|✓|√|ˇ|※|\(\s*(?:答案|解答|正解|正確答案|正確)\s*\)|(?<=^[ \t]*)答案(?=[ \t]+\S)|(?<=[\s)\]】」』》〉])(?:答案|解答|正解)(?=[ \t]*(?:✅|☑️|☑|✔️|✔)?[ \t]*$)|(?<=^[ \t]*(?:[A-Fa-f][.、:)][ \t]*)?)(?:正解|解答)(?=[ \t]*(?:⟦|$|\s))|(?<![^\s、,，(（])\*|\*(?![^\s、,，)）])/gm;
+const MARK_RE=/✅|☑️|☑|✔️|✔|✓|√|(?<![ㄅ-ㄩ˙ˊˋ])ˇ|※|\(\s*(?:答案|解答|正解|正確答案|正確)\s*\)|(?<=^[ \t]*)答案(?=[ \t]+\S)|(?<=[\s)\]】」』》〉])(?:答案|解答|正解)(?=[ \t]*(?:✅|☑️|☑|✔️|✔)?[ \t]*$)|(?<=^[ \t]*(?:[A-Fa-f][.、:)][ \t]*)?)(?:正解|解答)(?=[ \t]*(?:⟦|$|\s))|(?<![^\s、,，(（])\*|\*(?![^\s、,，)）])/gm;
 const WRAP_PAIRS={'【':'】','「':'」','『':'』','《':'》','〈':'〉','(':')','（':'）'};
 // 最後一個選項後面又接一段答案：「(d)買樓房、(a)增產報國」「花蓮、台北」
 function tailAnswer(options,labeled){
@@ -1791,7 +1791,7 @@ function parseTextCore(raw){
       const num=/\d/.test(m[1])?+m[1]:cnNum(m[1]);const rest=L.slice(m[0].length).trim();let e=s+m[0].length,remark='';
       if(rest){for(let j=li+1;j<LS.length;j++){if(!LS[j].trim())continue;if(/^\s*(?:題目|問題|題幹)\s*[:：]/.test(LS[j])||!/[?？]/.test(rest)){e=s+L.length;remark=rest}break}}
       push({s,e,srcNo:m[0].trim(),srcLen:m[0].length,remark});if(num!=null)lastNum=num;continue}
-    if((m=L.match(/^\s*【([^】]+)】\s*(?=\S)/))){push({s,e:s+m[0].length,open:m[1].trim()});continue}
+    if((m=L.match(/^\s*【([^】]+)】\s*(?=\S)/))&&!/^\s*[、,，\/;；|｜]/.test(L.slice(m[0].length))){push({s,e:s+m[0].length,open:m[1].trim()});continue}
     if((m=L.match(/^[ \t]*第[ \t]*(\d{1,3}|[一二三四五六七八九十百零〇兩]{1,4})[ \t]*題(?:[ \t]*[|:、.\-—–·]+[ \t]*|[ \t]+|$)/))){
       const num=/\d/.test(m[1])?+m[1]:cnNum(m[1]);
       if(num!=null&&(lastNum===null||(num>lastNum&&num<=lastNum+3))){
