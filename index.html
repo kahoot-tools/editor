@@ -1244,7 +1244,7 @@ body,button,input,select,textarea,.timepill,.timepill select{font-family:"Noto S
     </div>
   </div>
   <p class="disclaimer">此題目製作編輯器供尚未取得帳號權限之使用者方便製作題目和轉檔，與 Kahoot 官方網站上的編輯畫面和功能無法完全相同，若已有註冊帳號或收到帳號，請直接於 Kahoot 後台編輯。預覽畫面僅供參考，實際遊戲畫面請從帳號內查看。</p>
-  <div class="copyright">skyeva / 羿璇（小天）製作　© 2026 skyeva. All rights reserved.<span class="ver">　版本 v2026.12.02a</span></div>
+  <div class="copyright">skyeva / 羿璇（小天）製作　© 2026 skyeva. All rights reserved.<span class="ver">　版本 v2026.12.02c</span></div>
 </footer>
 
 <div class="fbbg" id="fbbg"><div class="fb-panel" role="dialog" aria-modal="true" aria-label="意見反饋">
@@ -1761,14 +1761,15 @@ function parseTextCore(raw){
   const ANSL=/^[ \t]*(?:[✅☑✔✓√]\S*\s*)?(?:正確答案|參考答案|答案|解答|正解|詳解|解析|說明|備註|ans)/i;
   let curSec='';
   const secName=L=>L.replace(/[-=—_~＝－─━*【】\[\]]/g,' ').replace(/\s+/g,' ').trim();
-  const push=(o)=>{o.sec=curSec;starts.push(o);since=0;optExp=0;if(!o.plain)skipEx=false};
+  let secWarm='';
+  const push=(o)=>{o.sec=curSec;if(secWarm&&!o.warm){o.warm=true;o.kw=secWarm}starts.push(o);since=0;optExp=0;if(!o.plain)skipEx=false};
   for(let li=0;li<LS.length;li++){
     const L=LS[li];const wasBlank=prevBlank;prevBlank=!L.trim();
     const s=p;p+=L.length+1;let m;
     if(!L.trim()){optExp=0;prevPrevBlank=true;continue}
     prevStartsBlock=curStartsBlock;curStartsBlock=prevPrevBlank;prevLineS=curLineS;curLineS=s;const ppb=prevStartsBlock;prevPrevBlank=false;
     // 題目下面用 1. 2. 3. 當選項代號：不要當成新題號（「1.醫生 2.軍人」一行好幾個也算）
-    {const om=L.match(/^[ \t]*(?:☑️|☑|✅|✔️|✔|✓|√|\*|＊)?[ \t]*([1-6])[ \t]*[・‧·•.、:)][ \t]*(.*)$/);const wasQ=prevQ,wasPlain=prevPlain;
+    {let om=L.match(/^[ \t]*(?:☑️|☑|✅|✔️|✔|✓|√|\*|＊)?[ \t]*([1-6])[ \t]*[・‧·•.、:)][ \t]*(.*)$/);if(om&&/^[(（\[]?\s*\d{1,3}\s*(?:secs?|seconds?|s|秒)\s*[)）\]]?\s*$/i.test(om[2]))om=null;const wasQ=prevQ,wasPlain=prevPlain;
       prevQ=/[?？]/.test(L)&&(!LBL.test(L)||/^[ \t]*[(（]\s*\d{1,3}\s*\.?\s*[)）]/.test(L));prevPlain=!om&&!LBL.test(L)&&!/^[ \t]*(?:\(\d{1,3}\)|(?:Q|第|題目|問題)?[ \t]*\d{1,3}[ \t]*題?[ \t]*(?:\.(?!\d)|[、:)\]]))/i.test(L);
       if(om&&!/[?？]/.test(om[2])){
         const nextLbl=(()=>{for(let j=li+1;j<LS.length;j++){if(!LS[j].trim())continue;return /^[ \t]*[(\[（]?\s*[A-F]\s*[)\]）.、:：]/.test(LS[j])&&!/^[ \t]*(?:A|ans?)[ \t]*[:=：][ \t]*[\dA-F①-⑥ ,、]+[ \t]*$/i.test(LS[j])}return false})();
@@ -1780,8 +1781,8 @@ function parseTextCore(raw){
       }
       if(!om) optExp=0;}
     // 分隔線（-----新郎知多少-----）：分段標題，題號可以重新從 1 開始
-    if(/^\s*[-=—_~＝－─━*]{3,}.*[-=—_~＝－─━*]{3,}\s*$/.test(L)||/^\s*[-=—_~＝－─━]{5,}\s*$/.test(L)){starts.push({s,e:s+L.length,header:true});lastNum=null;curSec=secName(L);continue}
-    if(/^\s*【[^】]*】\s*$/.test(L)&&!/^\s*【\s*第\s*[\d一二三四五六七八九十百零〇兩]{1,4}\s*題\s*】/.test(L)&&(wasBlank||!starts.length||(nextIsQ(li)&&!/^\s*【\s*(?:[A-F]\s*[.、:)]|[①②③④⑤⑥])/.test(L)))){starts.push({s,e:s+L.length,header:true});lastNum=0;skipEx=/範例|範本|example|sample|說明|注意事項/i.test(L);curSec=skipEx?'':secName(L);continue}
+    if(/^\s*[-=—_~＝－─━*]{3,}.*[-=—_~＝－─━*]{3,}\s*$/.test(L)||/^\s*[-=—_~＝－─━]{5,}\s*$/.test(L)){starts.push({s,e:s+L.length,header:true});lastNum=null;secWarm='';curSec=secName(L);continue}
+    if(/^\s*【[^】]*】\s*$/.test(L)&&!/^\s*【\s*第\s*[\d一二三四五六七八九十百零〇兩]{1,4}\s*題\s*】/.test(L)&&(wasBlank||!starts.length||(nextIsQ(li)&&!/^\s*【\s*(?:[A-F]\s*[.、:)]|[①②③④⑤⑥])/.test(L)))){starts.push({s,e:s+L.length,header:true});lastNum=null;skipEx=/範例|範本|example|sample|說明|注意事項/i.test(L);{const wm=L.match(/暖身題|熱身題|試玩題|練習題|暖身|熱身/);secWarm=wm?(wm[0].length===2?wm[0]+'題':wm[0]):''}curSec=skipEx||secWarm?'':secName(L);continue}
     // ❓ 開頭的題目
     if((m=L.match(/^\s*(?:❓|❔|⁉️?|🙋|❗️?|🔸|🔹|🔶|🔷|📌)\s*/u))&&/\S/.test(L.slice(m[0].length))){push({s,e:s+m[0].length,plain:true});continue}
     // 暖身題／熱身題／試玩題／測試題／練習題
@@ -1824,10 +1825,14 @@ function parseTextCore(raw){
       const end=i+1<starts.length?starts[i+1].s:n.length;
       const px=st===real[0]?pre:'';
       const q=parseBlock(px+o.slice(st.e,end),px+n.slice(st.e,end));
+      // 題號後面寫的作答秒數：1. (15 sec)、15. 20sec
+      {const tm=n.slice(st.e,end).match(/^[ \t]*[(（\[]?[ \t]*(\d{1,3})[ \t]*(?:secs?|seconds?|s|秒鐘?)[ \t]*[)）\]]?[ \t]*(?=\n|$|\S)/i);
+       if(tm&&+tm[1]>=5&&+tm[1]<=240){const t=+tm[1];q.time=TIMES.reduce((a,b)=>Math.abs(b-t)<Math.abs(a-t)?b:a,TIMES[0]);
+         const tt=o.slice(st.e,st.e+tm[0].length).trim();if(tt&&q.text.startsWith(tt))q.text=q.text.slice(tt.length).trim().replace(/^(?:題目|問題|題幹)\s*[:：]\s*/,'')}}
       // 暖身題：題目保留「暖身題：」字樣（0(暖身題)、這種寫法統一成「暖身題：」），分數設不計分
       if(st.warm){const kw=st.kw||'暖身題';if(!q.text.startsWith(kw))q.text=kw+'：'+q.text;q.note=WARMUP;q.points='none'}
       if(st.remark){q.note=st.remark;if(/暖身|不計分/.test(st.remark))q.points='none';else if(/加倍|雙倍/.test(st.remark))q.points='double'}
-      if(st.srcNo){
+      if(st.srcNo&&!st.warm){
         // 原始題號（照原文的寫法和空格保留）
         let r=o.slice(st.s,st.s+(st.srcLen||0)).replace(/^\s+/,'');
         if(!r.trim()) r=st.srcNo;
@@ -1843,6 +1848,12 @@ function parseTextCore(raw){
     while((m=re.exec(n))){rs.push([s,m.index]);s=m.index+m[0].length}rs.push([s,n.length]);
     rs.forEach(([a,b])=>out.push(parseBlock(o.slice(a,b),n.slice(a,b))));
   }
+  // 分段標題只是分類（題號一路接下去，沒有重新從 1 開始）→ 不分成題組
+  {const secs=[];out.forEach(q=>{if(!q.grpName)return;let g=secs.find(x=>x.n===q.grpName);if(!g){g={n:q.grpName,nums:[]};secs.push(g)}
+     const d=q.srcNo&&normalize(q.srcNo).match(/\d{1,3}/);if(d)g.nums.push(+d[0])});
+   const restart=secs.some((g,i)=>i>0&&g.nums.length&&secs[i-1].nums.length&&g.nums[0]<=Math.max(...secs[i-1].nums));
+   const numbered=secs.filter(g=>g.nums.length).length;
+   if(secs.length>=2&&numbered>=2&&!restart) out.forEach(q=>delete q.grpName)}
   return out.filter(q=>q.text||q.options.some(Boolean));
 }
 // 中文數字（一～九十九）→ 數字
@@ -1928,6 +1939,10 @@ function enrich(p){
   const tags=[[/分數加倍|雙倍分數|兩倍分數/,x=>x.points='double'],[/不計分/,x=>x.points='none'],[/複選/,x=>x.multi=true],
     [/文字雲/,x=>x.type='wordcloud'],[/票選|投票/,x=>x.type='poll'],[/是非/,x=>x.type='tf'],[/開放式/,x=>x.type='open'],[/排列|排序題/,x=>x.type='jumble']];
   q.text=(q.text||'').replace(/[\(（]([^()（）]{1,12})[\)）]/g,(all,inner)=>{let hit=false;for(const [re,fn] of tags) if(re.test(inner)){fn(q);hit=true}return hit?'':all}).trim();
+  // 題目開頭／結尾寫的作答秒數：(15 sec)、20sec、30秒、[20s]
+  {const TRE=/[(（\[【]?\s*(?:時間|秒數|time)?\s*[:：]?\s*(\d{1,3})\s*(?:secs?|seconds?|s|秒鐘?)\s*[)）\]】]?/i;
+   const tm=normalize(q.text).match(new RegExp('^\\s*'+TRE.source+'\\s*','i'))||normalize(q.text).match(new RegExp('\\s*'+TRE.source+'\\s*$','i'));
+   if(tm&&q.time==null){const t=+tm[1];if(t>=5&&t<=240){q.time=TIMES.reduce((a,b)=>Math.abs(b-t)<Math.abs(a-t)?b:a,TIMES[0]);q.text=(tm.index===0?q.text.slice(tm[0].length):q.text.slice(0,tm.index)).trim()}}}
   const pick=num=>{if(num==null)return null;const it=POOL.get(num);return it?makeImg(it.blob,it.name):null};
   q.qimg=pick(p.qimgNum);q.aimg=pick(p.oimgNum);q.oimgs=Array.from(p.optImgs||[],x=>x==null?null:pick(x));
   delete q.qimgNum;delete q.oimgNum;delete q.optImgs;
@@ -2914,7 +2929,7 @@ async function applyParsed(arr){
   fixQMarks(qs);
   // Excel 題目本身的題號：沒開「顯示題號」時照原樣保留
   // 題目本身的題號（第一題、Q1.、Q1 |、(1)…）：沒開「顯示題號」時照原樣保留
-  if(S.qNo==='none') qs.forEach((q,i)=>{if(srcNos[i]&&!q.text.startsWith(srcNos[i].trim()))q.text=srcNos[i]+q.text});
+  if(S.qNo==='none') qs.forEach((q,i)=>{if(srcNos[i]&&!q.text.startsWith(srcNos[i].trim()))q.text=(srcNos[i]+q.text).trim()});
   if(S.qNo!=='none'&&srcNos.some(Boolean)){
     const ex=srcNos.find(Boolean);
     const v=await modal('題目本身已有題號',`貼上的題目原本就有題號（例如「${esc(ex)}」），目前也開啟了「顯示題號」。<br>要用自動題號<b>取代</b>原本的題號嗎？`,[{label:'保留原本題號',value:'keep'},{label:'取代',value:'replace',primary:true}]);
