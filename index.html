@@ -1244,7 +1244,7 @@ body,button,input,select,textarea,.timepill,.timepill select{font-family:"Noto S
     </div>
   </div>
   <p class="disclaimer">此題目製作編輯器供尚未取得帳號權限之使用者方便製作題目和轉檔，與 Kahoot 官方網站上的編輯畫面和功能無法完全相同，若已有註冊帳號或收到帳號，請直接於 Kahoot 後台編輯。預覽畫面僅供參考，實際遊戲畫面請從帳號內查看。</p>
-  <div class="copyright">skyeva / 羿璇（小天）製作　© 2026 skyeva. All rights reserved.<span class="ver">　版本 v2026.12.03a</span></div>
+  <div class="copyright">skyeva / 羿璇（小天）製作　© 2026 skyeva. All rights reserved.<span class="ver">　版本 v2026.12.04a</span></div>
 </footer>
 
 <div class="fbbg" id="fbbg"><div class="fb-panel" role="dialog" aria-modal="true" aria-label="意見反饋">
@@ -1897,6 +1897,11 @@ function prepExam(raw){
     if(i<j){const k=keyItems(lines.slice(i,j).join('\n'));if(k&&k.map&&Object.keys(k.map).length>=2){key=k;lines.length=i}}}
   // 1a. 用表情符號當答案行：📢B、💡 C、👉A、🔑 答案…
   for(let i=0;i<lines.length;i++){lines[i]=lines[i].replace(/^([ \t]*)(?:📢|📣|💡|👉|👇|➡️?|🔑|✏️|🎯|⭕️?|✔️?答)[ \t]*[:：]?[ \t]*(?=\S)/u,'$1答案：').replace(/^([ \t]*)答案：[ \t]*(?:答案|正解|解答)[ \t]*[:：]?[ \t]*/,'$1答案：')}
+  // 1a2. 選項後面一行「D — 說明…」「11. A – Singapore…」：字母＋破折號 → 答案（後面的字當詳解）
+  {let lastOpt=false;for(let i=0;i<lines.length;i++){const L=normalize(lines[i]);if(!L.trim())continue;
+    const m=lastOpt&&L.match(/^([ \t]*)(?:\d{1,3}[ \t]*[.、][ \t]*)?([A-Fa-f])[ \t]*(?:[—–―]+|-{1,2}(?=[ \t]))[ \t]*(.*)$/);
+    if(m){lines[i]=m[1]+'答案：'+m[2].toUpperCase()+(m[3].trim()?'\n'+m[1]+'詳解：'+lines[i].slice(lines[i].length-m[3].length):'');lastOpt=false;continue}
+    lastOpt=/^[ \t]*[(（]?[A-Fa-f][)）]?[ \t]*[.、:：)）][ \t]*\S/.test(L)}}
   // 1b. 開頭的答案列（例如第一行「答案BBDACB DCADB…」），在任何題目之前
   if(!key){for(let i=0;i<Math.min(lines.length,8);i++){const L=lines[i];if(!L.trim())continue;if(/[?？]/.test(L))break;
     const m=normalize(L).match(/^\s*(?:參考答案|正確答案|標準答案|答案|解答)\s*[:：]?\s*([A-F][A-F\s,，、]{2,})$/i);
@@ -2021,7 +2026,7 @@ async function readDocx(file){
   };
   // ---- 標色（螢光筆、網底、紅字）視為答案標記
   const redish=hex=>{if(!hex||!/^[0-9A-Fa-f]{6}$/.test(hex))return false;const r=parseInt(hex.slice(0,2),16),g=parseInt(hex.slice(2,4),16),b=parseInt(hex.slice(4,6),16);return r>=0xB0&&g<0x70&&b<0x70};
-  const runMark=rPr=>{if(!rPr)return false;const hl=kid(rPr,'highlight');if(hl&&wv(hl)&&wv(hl)!=='none')return true;
+  const runMark=rPr=>{if(!rPr)return false;const hl=kid(rPr,'highlight');if(hl&&wv(hl)&&!/^(none|white|black|auto)$/i.test(wv(hl)))return true;
     const sh=kid(rPr,'shd');const f=sh&&sh.getAttribute('w:fill');if(f&&!/^(auto|FFFFFF|000000)$/i.test(f))return true;
     return redish(wv(kid(rPr,'color')))};
   let imgN=0;
