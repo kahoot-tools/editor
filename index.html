@@ -1245,7 +1245,7 @@ body,button,input,select,textarea,.timepill,.timepill select{font-family:"Noto S
     </div>
   </div>
   <p class="disclaimer">此題目製作編輯器供尚未取得帳號權限之使用者方便製作題目和轉檔，與 Kahoot 官方網站上的編輯畫面和功能無法完全相同，若已有註冊帳號或收到帳號，請直接於 Kahoot 後台編輯。預覽畫面僅供參考，實際遊戲畫面請從帳號內查看。</p>
-  <div class="copyright">skyeva / 羿璇（小天）製作　© 2026 skyeva. All rights reserved.<span class="ver">　版本 v2026.12.07b</span></div>
+  <div class="copyright">skyeva / 羿璇（小天）製作　© 2026 skyeva. All rights reserved.<span class="ver">　版本 v2026.12.07c</span></div>
 </footer>
 
 <div class="fbbg" id="fbbg"><div class="fb-panel" role="dialog" aria-modal="true" aria-label="意見反饋">
@@ -1518,6 +1518,12 @@ function sepParts(t,base){const parts=[];
 function findNumLabels(n){const ms=[];const re=/(^|\n)([ \t]*)([1-6])[ \t]*[・‧·•.、:)][ \t]*(?=\S)/g;let m;
   while((m=re.exec(n))){const st=m.index+m[1].length+m[2].length;ms.push({idx:+m[3]-1,start:st,end:m.index+m[0].length})}
   // (1)4/9 (2)4/10 這種括號數字，可以在同一行
+  // 1.交友軟體2.朋友介紹3.網路認識4.不關我的事：同一行接著寫的數字代號（要從 1. 開始、照順序）
+  if(ms.length<2){const r1=/(^|\n)([ \t]*)1[ \t]*[.、][ \t]*(?=\S)/g;let m1;
+    while((m1=r1.exec(n))){const st=m1.index+m1[1].length+m1[2].length;const le=n.indexOf('\n',st);const lineEnd=le<0?n.length:le;
+      const ps=[{idx:0,start:st,end:m1.index+m1[0].length}];let pos=ps[0].end;
+      for(let k=2;k<=6;k++){const re=new RegExp('(?<![\\d.])'+k+'[ \\t]*[.、](?!\\d)[ \\t]*','g');re.lastIndex=pos;const mk=re.exec(n);if(!mk||mk.index>=lineEnd||mk.index===pos)break;ps.push({idx:k-1,start:mk.index,end:mk.index+mk[0].length});pos=mk.index+mk[0].length}
+      if(ps.length>=3) return ps}}
   if(ms.length<2){const r2=/[(]\s*([1-6])\s*[)]/g;const ps=[];while((m=r2.exec(n)))ps.push({idx:+m[1]-1,start:m.index,end:m.index+m[0].length});if(ps.length>=2)return ps}
   return ms}
 function lineSplit(o,n){
