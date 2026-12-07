@@ -1245,7 +1245,7 @@ body,button,input,select,textarea,.timepill,.timepill select{font-family:"Noto S
     </div>
   </div>
   <p class="disclaimer">此題目製作編輯器供尚未取得帳號權限之使用者方便製作題目和轉檔，與 Kahoot 官方網站上的編輯畫面和功能無法完全相同，若已有註冊帳號或收到帳號，請直接於 Kahoot 後台編輯。預覽畫面僅供參考，實際遊戲畫面請從帳號內查看。</p>
-  <div class="copyright">skyeva / 羿璇（小天）製作　© 2026 skyeva. All rights reserved.<span class="ver">　版本 v2026.12.07c</span></div>
+  <div class="copyright">skyeva / 羿璇（小天）製作　© 2026 skyeva. All rights reserved.<span class="ver">　版本 v2026.12.07d</span></div>
 </footer>
 
 <div class="fbbg" id="fbbg"><div class="fb-panel" role="dialog" aria-modal="true" aria-label="意見反饋">
@@ -1929,7 +1929,7 @@ function prepExam(raw){
   for(let i=0;i<lines.length;i++){lines[i]=lines[i].replace(/^([ \t]*)(?:選項|選擇|options?|choices?)[ \t]*[:：][ \t]*(?=\S)/i,'$1')}
   // 1a2. 選項後面一行「D — 說明…」「11. A – Singapore…」：字母＋破折號 → 答案（後面的字當詳解）
   {let lastOpt=false;for(let i=0;i<lines.length;i++){const L=normalize(lines[i]);if(!L.trim())continue;
-    const m=lastOpt&&L.match(/^([ \t]*)(?:\d{1,3}[ \t]*[.、][ \t]*)?([A-Fa-f])[ \t]*(?:[—–―]+|-{1,2}(?=[ \t]))[ \t]*(.*)$/);
+    const m=lastOpt&&L.match(/^([ \t]*)(?:✅[ \t]*)?(?:\d{1,3}[ \t]*[.、][ \t]*)?([A-Fa-f])[ \t]*(?:[—–―]+|-{1,2}(?=[ \t]))[ \t]*(.*)$/);
     if(m){lines[i]=m[1]+'答案：'+m[2].toUpperCase()+(m[3].trim()?'\n'+m[1]+'詳解：'+lines[i].slice(lines[i].length-m[3].length):'');lastOpt=false;continue}
     lastOpt=/^[ \t]*[(（]?[A-Fa-f][)）]?[ \t]*[.、:：)）][ \t]*\S/.test(L)}}
   // 1b. 開頭的答案列（例如第一行「答案BBDACB DCADB…」），在任何題目之前
@@ -2070,7 +2070,9 @@ async function readDocx(file){
       const ln=c.localName;if(SKIP.test(ln)) continue;
       if(ln==='r'){const mk=runMark(kid(c,'rPr'));
         for(const x of c.children){const n=x.localName;
-          if(n==='t'){const t=x.textContent;acc.text+=t;const len=t.replace(/\s/g,'').length;if(mk)acc.marked+=len;else acc.plain+=len}
+          if(n==='t'){const t=x.textContent;const len=t.replace(/\s/g,'').length;
+            if(len){if(mk&&!acc.inMark){(acc.segs=acc.segs||[]).push(acc.text.length);acc.inMark=true}else if(!mk)acc.inMark=false}
+            acc.text+=t;if(mk)acc.marked+=len;else acc.plain+=len}
           else if(n==='tab') acc.text+=' ';else if(n==='br'||n==='cr') acc.text+='\n';
           else if(n==='drawing'||n==='pict'||n==='object'){for(const b of x.getElementsByTagName('*')){if(b.localName==='blip'){const id=b.getAttribute('r:embed');if(id)acc.text+=await media(id)}else if(b.localName==='imagedata'){const id=b.getAttribute('r:id');if(id)acc.text+=await media(id)}}}
           else if(n==='AlternateContent'){const ch=kid(x,'Choice')||kid(x,'Fallback');if(ch)await inline({children:[{localName:'r',children:ch.children}]},acc)}
@@ -2086,6 +2088,11 @@ async function readDocx(file){
     let t=acc.text;
     // 整段（或大部分）是標色字，而且不是題目句 → 視為答案
     if(acc.marked>0&&acc.marked>=acc.plain*2&&!/[?？]/.test(t)&&t.replace(/\s/g,'').length<=80) t=t.replace(/\s+$/,'')+' ✅';
+    // 同一段裡只有一部分標色（一行四個選項，只有答案那個選項標色）→ 在標色那段前面加 ✅
+    else if(acc.marked>0&&acc.segs&&acc.segs.length<=2&&!/[?？]/.test(t)){
+      for(const at of acc.segs.slice().reverse()){let k=at;const pre=t.slice(0,k);
+        const m=pre.match(/[(（［\[]\s*[A-Fa-f1-6]?\s*$|(?:^|\s)[A-Fa-f1-6]\s*$/);if(m)k=pre.length-m[0].replace(/^\s/,'').length;
+        t=t.slice(0,k)+(k>0&&/\S/.test(t[k-1])?' ':'')+'✅'+t.slice(k)}}
     return (t.trim()?label:'')+t;
   }
   const lines=[];const tables=[];let title='';
