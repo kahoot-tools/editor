@@ -836,6 +836,7 @@ body,button,input,select,textarea,.timepill,.timepill select{font-family:"Noto S
 .qfix h3{font-size:15px;margin:0 0 2px;color:var(--accent)}
 .qfix .qf-tip{font-size:13px;color:var(--muted);margin:0 0 10px}
 .qf-bulk{display:flex;gap:8px;margin-bottom:10px}
+.qf-mark{background:var(--accent-soft);border-radius:12px;padding:10px 12px 2px;margin-bottom:12px}.qf-mark label{display:block;font-size:13.5px;font-weight:700;color:var(--accent);margin-bottom:6px}.qf-mark input{max-width:220px}
 .qf-bulk input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:10px;padding:7px 10px;font:inherit;font-size:14px;background:#fff}
 .qf-list{max-height:420px;overflow:auto;display:flex;flex-direction:column;gap:8px}
 .qf-row{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 10px}
@@ -1244,7 +1245,7 @@ body,button,input,select,textarea,.timepill,.timepill select{font-family:"Noto S
     </div>
   </div>
   <p class="disclaimer">此題目製作編輯器供尚未取得帳號權限之使用者方便製作題目和轉檔，與 Kahoot 官方網站上的編輯畫面和功能無法完全相同，若已有註冊帳號或收到帳號，請直接於 Kahoot 後台編輯。預覽畫面僅供參考，實際遊戲畫面請從帳號內查看。</p>
-  <div class="copyright">skyeva / 羿璇（小天）製作　© 2026 skyeva. All rights reserved.<span class="ver">　版本 v2026.12.04b</span></div>
+  <div class="copyright">skyeva / 羿璇（小天）製作　© 2026 skyeva. All rights reserved.<span class="ver">　版本 v2026.12.07a</span></div>
 </footer>
 
 <div class="fbbg" id="fbbg"><div class="fb-panel" role="dialog" aria-modal="true" aria-label="意見反饋">
@@ -1898,6 +1899,24 @@ function prepExam(raw){
   if(!key){let j=lines.length;while(j>0&&!lines[j-1].trim())j--;let i=j;
     while(i>0&&lines[i-1].trim()&&keyItems(lines[i-1])&&keyItems(lines[i-1]).map&&!/[?？]/.test(lines[i-1]))i--;
     if(i<j){const k=keyItems(lines.slice(i,j).join('\n'));if(k&&k.map&&Object.keys(k.map).length>=2){key=k;lines.length=i}}}
+  // 0. 文件裡自己寫的答案記號說明：「備註：標示O的是答案」「答案以★標示」「打勾的是正確答案」「○為答案」
+  {const Q='[「『“"\'（(\\[]?',E='[」』”"\'）)\\]]?',TOK='([^\\s「」『』“”"\'()（）\\[\\]，,。:：]{1,4}?)';
+   const PRE='^[ \\t]*(?:[【\\[(（]?\\s*(?:備註|附註|註|說明|ps|提示|注意)\\s*[】\\])）]?\\s*[:：]?\\s*)?';
+   const res=[new RegExp(PRE+'(?:有|以|用|凡)?\\s*(?:標示|標記|標註|標上|打|畫|圈|加|寫|有)(?:上|了)?\\s*'+Q+'\\s*'+TOK+'\\s*'+E+'\\s*(?:符號|記號|號)?\\s*(?:的|者|處)?\\s*(?:選項)?\\s*(?:是|為|就是|即為|即是|代表|表示)\\s*(?:正確)?(?:答案|正解)','i'),
+     new RegExp(PRE+'(?:正確)?答案\\s*(?:以|用|會|都)?\\s*'+Q+'\\s*'+TOK+'\\s*'+E+'\\s*(?:符號|記號)?\\s*(?:標示|標記|標註|表示|註明)','i'),
+     new RegExp(PRE+Q+'\\s*'+TOK+'\\s*'+E+'\\s*(?:符號|記號)?\\s*(?:是|為|代表|表示)\\s*(?:正確)?(?:答案|正解)\\s*[。.!！]?\\s*$','i')];
+   for(let i=0;i<lines.length;i++){const L=normalize(lines[i]);let tok=null;
+     for(const re of res){const m=L.match(re);if(m){tok=m[1];break}}
+     if(!tok||/答案|正解|選項|題/.test(tok)) continue;
+     if(/^勾$|^打勾$|^v$/i.test(tok)){lines.splice(i,1);i--;continue}   // 勾 ✓ 本來就認得
+     const esc=tok.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+     const word=/[A-Za-z0-9]/.test(tok);
+     const mk=new RegExp('[(（\\[【]\\s*'+esc+'\\s*[)）\\]】]|'+(word?'(?<![A-Za-z0-9])'+esc+'(?![A-Za-z0-9])':esc),'g');
+     lines.splice(i,1);i--;
+     // 換掉題目以外各行的記號（字母記號前後不能接英文字母或數字，Orange 不會被換掉）
+     for(let j=0;j<lines.length;j++){const n0=normalize(lines[j]);if(!n0.trim()||/[?？]\s*$/.test(n0))continue;
+       lines[j]=lines[j].replace(mk,'✅')}
+     break}}
   // 1a. 用表情符號當答案行：📢B、💡 C、👉A、🔑 答案…
   for(let i=0;i<lines.length;i++){lines[i]=lines[i].replace(/^([ \t]*)(?:📢|📣|💡|👉|👇|➡️?|🔑|✏️|🎯|⭕️?|✔️?答)[ \t]*[:：]?[ \t]*(?=\S)/u,'$1答案：').replace(/^([ \t]*)答案：[ \t]*(?:答案|正解|解答)[ \t]*[:：]?[ \t]*/,'$1答案：')}
   // 1a1. 「選項：A/B/C/D」「選擇：…」「Options: …」→ 拿掉前面的「選項：」
@@ -2792,16 +2811,18 @@ async function handleFiles(files){
     }catch(e){console.error(e);row.className='';row.innerHTML=`<div class="errbox"><div class="eh">ⓘ <b>${esc(f.name)}</b> 讀取失敗</div>${esc(e.message||'')}</div>`}
   }
   // 除了 txt，其他檔案直接辨識、進入識別結果；辨識不到題目的才放到「貼上文字」區
-  const all=[];
+  const all=[];const srcTexts=[];let srcOk=true;
   for(const it of items){
-    if(it.qs){all.push(...it.qs);continue}
+    if(it.qs){all.push(...it.qs);srcOk=false;continue}
     if(!it.text) continue;
     let qs=null;
     if(aiSample){try{qs=await aiParse(it.text)}catch(e){console.warn(e)}}
-    if(!qs){const pr=parseText(it.text);if(pr.title&&!S.title.trim()){S.title=pr.title.slice(0,95);const gt=$('#gTitle');if(gt)gt.value=S.title}qs=pr.map(enrich)}
+    if(qs)srcOk=false;
+    if(!qs){srcTexts.push(it.text);const pr=parseText(it.text);if(pr.title&&!S.title.trim()){S.title=pr.title.slice(0,95);const gt=$('#gTitle');if(gt)gt.value=S.title}qs=pr.map(enrich)}
     if(qs.length){all.push(...qs);it.row.textContent+=`，辨識出 ${qs.length} 題`}
     else{pasteTexts.push(it.text);it.row.textContent+='，沒有辨識到題目（已放到貼上文字區）'}
   }
+  lastSrc=srcOk&&srcTexts.length?{texts:srcTexts,pending:true}:null;
   if(all.length) await applyParsed(all);
   const t=pasteTexts.filter(Boolean);
   if(t.length){
@@ -2919,10 +2940,12 @@ function fixQMarks(qs){
 }
 const QNUM_RE=/^\s*(?:\(\d{1,3}\)|（\d{1,3}）|(?:Q|第)?\s*\d{1,3}\s*題?\s*(?:\.(?!\d)|[、．:：)）\]]))\s*/i;
 function warmup(q){if(!q.note)q.note=WARMUP;q.points='none'}
-async function applyParsed(arr){
+let lastSrc=null;   // 這次辨識用的原始文字（貼上／TXT／Word／PDF），識別完成頁可以用答案記號重新識別
+async function applyParsed(arr,redo){
   // ---- 題組：來源有分頁／章節／分段標題時，問要不要分成多個題組
   let split=false;
-  {const names=[];arr.forEach(x=>{if(x.grpName&&!names.includes(x.grpName))names.push(x.grpName)});
+  if(redo) arr.forEach(x=>delete x.grpName);
+  else{const names=[];arr.forEach(x=>{if(x.grpName&&!names.includes(x.grpName))names.push(x.grpName)});
     if(names.length>=2){
       // 沒有分段名稱的題目（例如開頭的暖身題）歸到下一個題組，最後面的歸到上一個
       let nextName='';for(let i=arr.length-1;i>=0;i--){if(arr[i].grpName)nextName=arr[i].grpName;else arr[i].grpName=nextName||names[names.length-1]}
@@ -2944,13 +2967,18 @@ async function applyParsed(arr){
   // Excel 題目本身的題號：沒開「顯示題號」時照原樣保留
   // 題目本身的題號（第一題、Q1.、Q1 |、(1)…）：沒開「顯示題號」時照原樣保留
   if(S.qNo==='none') qs.forEach((q,i)=>{if(srcNos[i]&&!q.text.startsWith(srcNos[i].trim()))q.text=(srcNos[i]+q.text).trim()});
-  if(S.qNo!=='none'&&srcNos.some(Boolean)){
+  if(S.qNo!=='none'&&srcNos.some(Boolean)&&!redo){
     const ex=srcNos.find(Boolean);
     const v=await modal('題目本身已有題號',`貼上的題目原本就有題號（例如「${esc(ex)}」），目前也開啟了「顯示題號」。<br>要用自動題號<b>取代</b>原本的題號嗎？`,[{label:'保留原本題號',value:'keep'},{label:'取代',value:'replace',primary:true}]);
     if(v==='keep'){qs.forEach((q,i)=>{if(srcNos[i])q.text=srcNos[i]+q.text});S.qNo='none';syncSeg()}
   }
   let replaced=true;
-  if(S.qs.length&&S.qs.some(q=>q.text.trim()||q.options.some(Boolean))){
+  if(redo){   // 重新識別：換掉上一次辨識出來的那幾題，題組照舊
+    const old=S.qs.slice(redo.start,redo.start+redo.n);
+    qs.forEach((q,i)=>{const o=old[Math.min(i,old.length-1)];if(o&&o.grp)q.grp=o.grp});
+    old.forEach(q=>allImgsRaw(q).forEach(im=>URL.revokeObjectURL(im.url)));
+    S.qs.splice(redo.start,redo.n,...qs);
+  }else if(S.qs.length&&S.qs.some(q=>q.text.trim()||q.options.some(Boolean))){
     const v=await modal('已經有題目了',`目前已有 ${S.qs.length} 題，新辨識到 ${qs.length} 題。要怎麼處理？`,[{label:'取消',value:null},{label:'加在後面',value:'append'},{label:'全部取代',value:'replace',primary:true}]);
     if(!v) return;
     if(v==='replace'){revokeAll();S.qs=qs;S.cur=0;S.groups=newGroups}
@@ -2961,7 +2989,23 @@ async function applyParsed(arr){
   }else{revokeAll();S.qs=qs;S.cur=0;S.groups=newGroups}
   normGroups();
   S.editing=true;const start=Math.max(0,S.qs.findIndex(q=>q===qs[0]));S.cur=start;save();
+  if(lastSrc&&lastSrc.pending){lastSrc.start=start;lastSrc.n=qs.length;lastSrc.pending=false}
   renderDone(start,qs.length);setView('done');
+}
+// 識別完成頁：用使用者輸入的答案記號（O、★、○…）重新識別
+async function redoWithMark(mark){
+  const src=lastSrc;if(!src||src.start==null)return;
+  const hint=`備註：標示「${mark}」的是答案\n`;
+  const arr=src.texts.flatMap(t=>parseText(hint+t).map(enrich));
+  if(!arr.length){toast('重新識別沒有辨識到題目');return}
+  const prev=(doneFix||[]).map(id=>S.qs.findIndex(q=>q.id===id)-src.start).filter(k=>k>=0);
+  src.pending=true;src.mark=mark;
+  await applyParsed(arr,{start:src.start,n:src.n});
+  // 重新識別後，原本待補答案的題目繼續列在「快速設定答案」，方便確認或換個記號再試
+  doneFix=prev.filter(k=>k<src.n).map(k=>S.qs[src.start+k]).filter(Boolean).map(q=>q.id);
+  renderDone(src.start,src.n,true);
+  const got=S.qs.slice(src.start,src.start+src.n).filter(q=>q.answers.length).length;
+  toast(`已用「${mark}」重新識別，${got} 題有答案`);
 }
 function revokeAll(){S.qs.forEach(q=>allImgsRaw(q).forEach(im=>URL.revokeObjectURL(im.url)))}
 function issuesOf(q){
@@ -3059,6 +3103,7 @@ function renderDone(start,n,keep){
   const fixQs=doneFix.map(id=>S.qs.find(q=>q.id===id)).filter(Boolean);
   const LET='ABCDEF';
   const fixHtml=fixQs.length?`<div class="qfix"><h3>快速設定答案</h3><p class="qf-tip">點選項就能勾選正確答案（可複選）。也可以在下方一次輸入，例如「ACBD」「1.A 2.C」或「3212」</p>
+    ${lastSrc&&lastSrc.start===start&&lastSrc.n===n?`<div class="qf-mark"><label for="qfMark">檔案裡的答案是用什麼記號標示？</label><div class="qf-bulk"><input type="text" id="qfMark" maxlength="4" placeholder="例如 O、★、○、◎" value="${esc(lastSrc.mark||'')}"><button type="button" class="btn btn-purple" id="qfRedo">⟳ 重新識別</button></div></div>`:''}
     <div class="qf-bulk"><input type="text" id="qfBulk" placeholder="依序輸入答案，例如 ACBD"><button type="button" class="btn btn-ghost" id="qfApply">套用</button></div>
     <div class="qf-list">${fixQs.map(q=>{const no=qLabel(S.qs.indexOf(q));const nOpt=optCount(q);const ok=q.answers.length>0;
       return `<div class="qf-row${ok?' ok':''}"><div class="qf-q"><b>${esc(no)}</b><span>${esc(q.text.trim()||'（題目空白）')}</span><span class="st">${ok?'✓ 已設定':'未設定'}</span></div><div class="qf-opts">${Array.from({length:nOpt},(_,k)=>optFilled(q,k)?`<button type="button" class="qf-opt${q.answers.includes(k+1)?' on':''}" data-qid="${q.id}" data-k="${k+1}"><i>${LET[k]}</i>${esc((q.options[k]||'').trim()||'（圖片）')}</button>`:'').join('')}</div></div>`}).join('')}</div></div>`:'';
@@ -3078,6 +3123,8 @@ function renderDone(start,n,keep){
   const rerender=()=>{const st=keepScroll();renderDone(start,n,true);const l=card.querySelector('.qf-list');if(l)l.scrollTop=st;save()};
   card.querySelectorAll('.qf-opt').forEach(b=>b.onclick=()=>{const q=S.qs.find(x=>x.id===b.dataset.qid);if(!q)return;const k=+b.dataset.k;
     q.answers=q.answers.includes(k)?q.answers.filter(x=>x!==k):[...q.answers,k].sort((a,c)=>a-c);rerender()});
+  const rd=$('#qfRedo');
+  if(rd){const go=()=>{const v=$('#qfMark').value.trim();if(!v){toast('請先輸入答案的標示記號，例如 O');$('#qfMark').focus();return}redoWithMark(v)};rd.onclick=go;$('#qfMark').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}}}
   const ap=$('#qfApply');
   if(ap){const doApply=()=>{const v=$('#qfBulk').value.trim();if(!v)return;const nv=normalize(v);const k=keyItems(v)||(/^[A-Fa-f1-6\s,、]+$/.test(nv)?{map:null,seq:nv.replace(/[\s,、]/g,'').split('').map(c=>[/\d/.test(c)?+c:c.toUpperCase().charCodeAt(0)-64])}:null);
       if(!k){toast('看不懂這組答案，請輸入像「ACBD」「1.A 2.C」或「3212」');return}
@@ -3749,7 +3796,8 @@ $('#parseBtn').onclick=async()=>{
   try{
     let qs=null;
     if(aiSample){try{qs=await aiParse(text)}catch(e){console.warn(e);toast(e&&e.code==='not_granted'?'未允許 AI，改用規則辨識':'AI 辨識失敗，改用規則辨識')}}
-    if(!qs){const pr=parseText(text);if(pr.title&&!S.title.trim()){S.title=pr.title.slice(0,95);const gt=$('#gTitle');if(gt)gt.value=S.title}qs=pr.map(enrich)}
+    lastSrc=null;
+    if(!qs){const pr=parseText(text);if(pr.title&&!S.title.trim()){S.title=pr.title.slice(0,95);const gt=$('#gTitle');if(gt)gt.value=S.title}qs=pr.map(enrich);lastSrc={texts:[text],pending:true}}
     if(!qs.length) toast('沒有辨識到題目，請確認每題前面有題號（例如 1、 2、）');
     else await applyParsed(qs);
   }finally{btn.disabled=false;btn.textContent='✦ 開始辨識題目'}
