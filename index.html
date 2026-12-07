@@ -1245,7 +1245,7 @@ body,button,input,select,textarea,.timepill,.timepill select{font-family:"Noto S
     </div>
   </div>
   <p class="disclaimer">此題目製作編輯器供尚未取得帳號權限之使用者方便製作題目和轉檔，與 Kahoot 官方網站上的編輯畫面和功能無法完全相同，若已有註冊帳號或收到帳號，請直接於 Kahoot 後台編輯。預覽畫面僅供參考，實際遊戲畫面請從帳號內查看。</p>
-  <div class="copyright">skyeva / 羿璇（小天）製作　© 2026 skyeva. All rights reserved.<span class="ver">　版本 v2026.12.07a</span></div>
+  <div class="copyright">skyeva / 羿璇（小天）製作　© 2026 skyeva. All rights reserved.<span class="ver">　版本 v2026.12.07b</span></div>
 </footer>
 
 <div class="fbbg" id="fbbg"><div class="fb-panel" role="dialog" aria-modal="true" aria-label="意見反饋">
@@ -2419,6 +2419,10 @@ function sheetRowsToQs(rows,fills){
         if(cols.length>=2)ai=[0,1,2,3,4,5].map(k=>cols[k]??-1)}
       // 只有一欄選項、四個選項都寫在同一格（A. 八年 B. 七年…）
       if(oc>=0&&ai[0]<0&&rows.slice(r+1).some(x=>findLabels(normalize(String(x[oc]??''))).length>=2)){oneCol=oc;ai=[oc,oc,-1,-1,-1,-1]}}
+    // 標題不叫「選項」，但某一欄大部分格子都是「A. … B. …」的多個選項（例如標題寫「答案」，另一欄才是「正確答案」）
+    if(ai[0]<0&&qi>=0&&h[qi].length<=12){const data=rows.slice(r+1).filter(x=>String(x[qi]??'').trim());
+      for(let k=0;k<h.length&&data.length;k++){if(k===qi)continue;const multi=data.filter(x=>findLabels(normalize(String(x[k]??''))).length>=2).length;
+        if(multi>=Math.max(2,data.length*.5)){oneCol=k;ai=[k,k,-1,-1,-1,-1];break}}}
     // 沒有選項欄、選項寫在題目格裡（(A)…(B)…）：要有「答案」欄才算
     const ciAny=h.findIndex(c=>c.length<=12&&/correct|答案|正解|解答|^ans/.test(c));
     const inline=qi>=0&&h[qi].length<=12&&ai[0]<0&&ciAny>=0;
