@@ -202,6 +202,14 @@ input[type=checkbox]:checked{background:var(--accent) url("data:image/svg+xml,%3
 .tgrp .tg-c{font-size:12px;opacity:.85;white-space:nowrap}
 .tgrp button{border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:7px;padding:2px 7px;font-size:12.5px;cursor:pointer}
 .tgrp button:hover{background:rgba(255,255,255,.32)}
+.tgrp .tg-f{background:none;padding:0 2px;font-size:12px;width:18px;flex:none;transition:transform .15s}
+.tgrp .tg-f:hover{background:rgba(255,255,255,.18)}
+.tgrp.folded .tg-f{transform:rotate(-90deg)}
+.tgrp .tg-n{cursor:pointer}
+.tgrp.folded{opacity:.88}
+.titem.gfold,.tgrp-empty.gfold{display:none!important}
+.gfold-bar{display:flex;justify-content:flex-end;margin:0 0 6px}.gfold-bar button{border:0;background:none;color:var(--accent);font-size:12.5px;font-weight:700;cursor:pointer;padding:2px 4px;border-radius:6px}.gfold-bar button:hover{background:var(--accent-soft)}
+@media (max-width:860px){.gfold-bar{display:none!important}}
 .tgrp-empty{font-size:12.5px;color:var(--muted);border:1.5px dashed var(--line);border-radius:10px;padding:10px;text-align:center;margin-bottom:6px}
 @media (max-width:860px){.tgrp{flex-direction:column;align-items:flex-start;justify-content:center;margin:0 4px 0 10px;flex:none;width:92px;align-self:stretch}.tgrp:first-child{margin-left:0}.tgrp .tg-n{white-space:normal;line-height:1.3}.tgrp-empty{flex:none;width:92px;margin:0 6px 0 0;display:flex;align-items:center}.add-g{margin:0 0 0 8px}}
 .grp-form label{display:block;font-size:14px;margin-top:8px}.grp-form input{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit;font-size:15px;margin-top:4px}
@@ -1200,6 +1208,7 @@ body,button,input,select,textarea,.timepill,.timepill select{font-family:"Noto S
       <div class="studio">
         <aside class="rail" id="rail" aria-label="題目縮圖，可拖曳調整順序">
           <div class="selbar" id="selbar" hidden><b>已選 <span id="selCount">0</span> 題</b><button type="button" class="mini-btn danger" id="selDel">🗑 刪除</button><button type="button" class="mini-btn" id="selClear">取消</button></div>
+          <div class="gfold-bar" id="gfoldBar" hidden><button type="button" id="foldAll"></button></div>
           <div id="thumbs"></div>
           <button class="add-q" id="addQ" title="新增題目">＋<span class="lg"> 加入題目</span></button>
           <button type="button" class="add-g" id="addG" title="把題目分成多個題組（每個題組是一個 Kahoot 遊戲）">＋ 新增題組</button>
@@ -1245,7 +1254,7 @@ body,button,input,select,textarea,.timepill,.timepill select{font-family:"Noto S
     </div>
   </div>
   <p class="disclaimer">此題目製作編輯器供尚未取得帳號權限之使用者方便製作題目和轉檔，與 Kahoot 官方網站上的編輯畫面和功能無法完全相同，若已有註冊帳號或收到帳號，請直接於 Kahoot 後台編輯。預覽畫面僅供參考，實際遊戲畫面請從帳號內查看。</p>
-  <div class="copyright">skyeva / 羿璇（小天）製作　© 2026 skyeva. All rights reserved.<span class="ver">　版本 v2026.12.07d</span></div>
+  <div class="copyright">skyeva / 羿璇（小天）製作　© 2026 skyeva. All rights reserved.<span class="ver">　版本 v2026.12.18a</span></div>
 </footer>
 
 <div class="fbbg" id="fbbg"><div class="fb-panel" role="dialog" aria-modal="true" aria-label="意見反饋">
@@ -3192,7 +3201,7 @@ function thumbHTML(q,i){
   let bars='';
   if(TILE.includes(q.type)){const n=optCount(q);bars=Array.from({length:n},(_,k)=>`<i class="s${colorIdx(q,k)} ${q.answers.includes(k+1)?'c':''}"></i>`).join('')}
   const thumbImg=vis(q.type==='pin'&&q.pin?q.pin.img:(q.qimg||q.qbg));
-  return `<div class="titem ${i===S.cur?'on':''} ${selIds.size>1&&selIds.has(q.id)?'sel':''}" data-i="${i}">
+  return `<div class="titem ${i===S.cur?'on':''} ${selIds.size>1&&selIds.has(q.id)?'sel':''} ${multiGroup()&&groupOf(q).fold?'gfold':''}" data-i="${i}">
     <div class="thumb" role="button" tabindex="0" aria-label="第 ${i+1} 題">
       <span class="tn">${localNo(i)}</span>${q.type!=='quiz'?`<span class="ttype">${TYPES[q.type].label}</span>`:''}${bad?'<span class="tdot" title="有欄位待確認"></span>':''}
       <div class="tv">${thumbImg?`<img src="${thumbImg.url}" alt="">`:`<svg width="30" height="30"><use href="#i-img"/></svg>`}</div>
@@ -3203,12 +3212,17 @@ function thumbHTML(q,i){
   </div>`;
 }
 const selIds=new Set();let selAnchor=0;
+let railCur=-1;
 function renderRail(){
+  // 換到收合題組裡的題目（上一題／下一題、新增題目…）時，自動展開那個題組
+  if(multiGroup()&&S.qs[S.cur]&&S.cur!==railCur){const g=groupOf(S.qs[S.cur]);if(g.fold)delete g.fold}
+  railCur=S.cur;
   if(multiGroup()){
     $('#thumbs').innerHTML=S.groups.map(g=>{const idx=S.qs.map((q,i)=>q.grp===g.id?i:-1).filter(i=>i>=0);
-      return `<div class="tgrp" data-g="${g.id}"><span class="tg-n" title="${esc(groupTitle(g))}">${esc(g.name)}</span><span class="tg-c">${idx.length} 題</span><button type="button" data-gact="edit" data-g="${g.id}" aria-label="編輯題組「${esc(g.name)}」" title="改名稱、遊戲標題、順序或刪除">✎</button></div>`+
-        (idx.length?idx.map(i=>thumbHTML(S.qs[i],i)).join(''):`<div class="tgrp-empty" data-g="${g.id}">把題目拖到這裡</div>`)}).join('');
+      return `<div class="tgrp ${g.fold?'folded':''}" data-g="${g.id}"><button type="button" class="tg-f" data-gact="fold" data-g="${g.id}" aria-expanded="${!g.fold}" aria-label="${g.fold?'展開':'收合'}題組「${esc(g.name)}」" title="${g.fold?'展開':'收合'}">▾</button><span class="tg-n" data-gact="fold" data-g="${g.id}" title="${esc(groupTitle(g))}（點一下${g.fold?'展開':'收合'}）">${esc(g.name)}</span><span class="tg-c">${idx.length} 題</span><button type="button" data-gact="edit" data-g="${g.id}" aria-label="編輯題組「${esc(g.name)}」" title="改名稱、遊戲標題、順序或刪除">✎</button></div>`+
+        (idx.length?idx.map(i=>thumbHTML(S.qs[i],i)).join(''):`<div class="tgrp-empty ${g.fold?'gfold':''}" data-g="${g.id}">把題目拖到這裡</div>`)}).join('');
   }else $('#thumbs').innerHTML=S.qs.map(thumbHTML).join('');
+  {const fb=$('#gfoldBar');if(fb){fb.hidden=!multiGroup();if(multiGroup()){const all=S.groups.every(g=>g.fold);$('#foldAll').textContent=all?'▾ 全部展開':'▸ 全部收合'}}}
   const sb=$('#selbar');if(sb){sb.hidden=selIds.size<2;$('#selCount').textContent=selIds.size}
   const on=document.querySelector('.titem.on');
   if(on){const r=$('#rail'),a=on.getBoundingClientRect(),c=r.getBoundingClientRect();
@@ -3411,7 +3425,7 @@ function makeSortable(box,{itemSel,handleSel,axis,longPress,ignore,onTap,onCommi
     const size=y?d.it.offsetHeight:d.it.offsetWidth;const center=p+size/2;
     const all=items();const others=all.filter(x=>x!==d.it);
     // 分組標題（anchor）固定不動，拖到標題上方就是放進上一組的最後面
-    const seq=anchorSel?[...box.children].filter(x=>x!==d.it&&(others.includes(x)||x.matches(anchorSel))):others;
+    const seq=(anchorSel?[...box.children].filter(x=>x!==d.it&&(others.includes(x)||x.matches(anchorSel))):others).filter(x=>x.offsetParent!==null||x.getClientRects().length);
     let before=null;
     for(const o of seq){const mid=y?o.offsetTop+o.offsetHeight/2:o.offsetLeft+o.offsetWidth/2;if(center<mid){before=o;break}}
     const lastEl=[...box.children].filter(x=>x===d.it||seq.includes(x)).pop();
@@ -4463,6 +4477,7 @@ async function editGroup(id){
     toast(S.groups.length<2?'已取消分組，所有題目合併成一個遊戲':`已刪除題組，題目移到「${to.name}」`)}
   normGroups();render();save();
 }
+$('#foldAll').onclick=()=>{const all=S.groups.every(g=>g.fold);S.groups.forEach(g=>{if(all)delete g.fold;else g.fold=true});renderRail();save()};
 $('#addG').onclick=()=>{
   if(!multiGroup()){S.groups=[{id:newGid(),name:'題組 1',title:''},{id:newGid(),name:'題組 2',title:''}];S.qs.forEach(q=>q.grp=S.groups[0].id)}
   else S.groups.push({id:newGid(),name:`題組 ${S.groups.length+1}`,title:''});
@@ -4470,7 +4485,8 @@ $('#addG').onclick=()=>{
   S.cur=S.qs.indexOf(q);S.editing=true;render();save();setTimeout(focusQuestion,30);
   toast(`已新增「${g.name}」，可以把題目拖進去，或在題目設定裡選題組`);
 };
-rail.addEventListener('click',e=>{const b=e.target.closest('[data-gact]');if(!b)return;e.stopPropagation();if(b.dataset.gact==='edit')editGroup(b.dataset.g)});
+rail.addEventListener('click',e=>{const b=e.target.closest('[data-gact]');if(!b)return;e.stopPropagation();if(b.dataset.gact==='edit')editGroup(b.dataset.g);
+  else if(b.dataset.gact==='fold'){const g=S.groups.find(x=>x.id===b.dataset.g);if(g){if(g.fold)delete g.fold;else g.fold=true;renderRail();save()}}});
 async function deleteSelected(){
   const idx=S.qs.map((q,i)=>selIds.has(q.id)?i:-1).filter(i=>i>=0);if(!idx.length) return;
   if(!await modal(`刪除已選的 ${idx.length} 題？`,idx.slice(0,8).map(i=>`第 ${i+1} 題：${esc(S.qs[i].text||'（未輸入題目）')}`).join('<br>')+(idx.length>8?`<br>…另有 ${idx.length-8} 題`:''),[{label:'取消',value:false},{label:`刪除 ${idx.length} 題`,value:true,primary:true}])) return;
