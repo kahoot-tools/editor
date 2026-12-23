@@ -60,10 +60,6 @@ input[type=checkbox]:checked{background:var(--accent) url("data:image/svg+xml,%3
 .grow{flex:1}
 .savechip{font-size:13px;color:var(--muted);white-space:nowrap}
 .cloud-b{background:#fff;border:1.5px solid var(--line);color:var(--accent)}
-@media (max-width:1700px){.cloud-b .cl-t{display:none}}
-@media (max-width:1440px){.savechip .sc-l{display:none}}
-@media (min-width:861px) and (max-width:1250px){.savechip{display:none}}
-@media (min-width:861px) and (max-width:1020px){.brand .bt{display:none}}
 .cloud-load{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#fff;border:1.5px dashed var(--line);border-radius:14px;padding:10px 14px;margin:0 0 12px;font-size:14px;color:var(--muted)}
 .cloud-code{font:800 34px/1.1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.18em;color:var(--accent);background:var(--accent-soft);border-radius:12px;padding:12px 10px;text-align:center;margin:10px 0 8px;user-select:all}
 .cloud-in{width:100%;font:800 26px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.25em;text-transform:uppercase;text-align:center;padding:10px;border:2px solid var(--line);border-radius:12px;margin:8px 0}
@@ -924,6 +920,9 @@ body,button,input,select,textarea,.timepill,.timepill select{font-family:"Noto S
 .ed-head .blk-h{flex-wrap:wrap;row-gap:8px}
 .ed-head .blk-h h2{white-space:nowrap}
 .clearbtn{margin-left:auto;white-space:nowrap}
+.export-btn{white-space:nowrap;padding:7px 14px;font-size:14px;margin-left:6px}
+#cloudBtn{white-space:nowrap;margin-left:6px}
+@media (max-width:560px){#cloudBtn .cl-t{display:none}.export-btn{padding:7px 12px;font-size:13.5px}#editor .blk-h #stat{flex-basis:100%}}
 .blk-h .stat{margin:0 0 0 4px;font-size:14px;white-space:nowrap;align-self:center}
 .ph-q{background:rgba(255,255,255,.94)!important;color:#1f1d1d}
 .ph-no,.ph-type{background:rgba(255,255,255,.82)!important}
@@ -1102,8 +1101,7 @@ body,button,input,select,textarea,.timepill,.timepill select{font-family:"Noto S
     <span class="tbox" id="tbox"><button type="button" class="tbox-b" id="tboxBtn" aria-haspopup="true" aria-expanded="false">🧰 工具箱 <span class="car">▾</span></button><span class="tbox-m" role="menu"><a href="https://kahoot-tools.github.io/text/" target="_blank" rel="noopener" role="menuitem">🔢 字數計算機</a><a href="https://kahoot-tools.github.io/text/maker.html" target="_blank" rel="noopener" role="menuitem">🖼️ 題目圖片製作</a><a href="https://kahoot-tools.github.io/text/option.html" target="_blank" rel="noopener" role="menuitem">🧩 選項圖片製作</a><a href="https://kahoot-tools.github.io/text/mahjong.html" target="_blank" rel="noopener" role="menuitem">🀄 麻將題目產生器</a></span></span></nav>
     <div class="grow"></div>
     <span class="savechip" id="saveChip"></span>
-    <div class="dl">
-      <button class="btn btn-ghost cloud-b" id="cloudBtn" hidden title="存到雲端，換電腦也能用取回碼繼續編輯">☁<span class="cl-t"> 雲端存檔</span></button>
+    <div class="dl" hidden style="display:none">
       <button class="btn btn-green" id="dlExcel">⬇ <span class="full">下載Excel</span><span class="short">Excel</span></button>
       <button class="btn btn-purple" id="dlZip" disabled title="有上傳圖片時才需要">⬇ <span class="full">Excel+圖片(ZIP)</span><span class="short">ZIP</span></button>
     </div>
@@ -1187,7 +1185,7 @@ body,button,input,select,textarea,.timepill,.timepill select{font-family:"Noto S
     <div class="frame">
       <div class="ed-head">
         <div>
-          <div class="blk-h"><span class="bi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg></span><button type="button" class="mini-btn backbtn" id="backInput" title="回到上傳／貼上文字，繼續辨識題目">← 返回繼續識別</button><h2>題目編輯</h2><div class="stat" id="stat"></div><button class="mini-btn danger clearbtn" id="clearAll">清空全部</button></div>
+          <div class="blk-h"><span class="bi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg></span><button type="button" class="mini-btn backbtn" id="backInput" title="回到上傳／貼上文字，繼續辨識題目">← 返回繼續識別</button><h2>題目編輯</h2><div class="stat" id="stat"></div><button class="mini-btn danger clearbtn" id="clearAll">清空全部</button><button type="button" class="mini-btn cloud-b" id="cloudBtn" hidden title="存到雲端，換電腦也能用取回碼繼續編輯">☁<span class="cl-t"> 雲端存檔</span></button><button type="button" class="btn btn-purple export-btn" id="exportBtn" title="下載 Excel 或 Excel＋圖片（ZIP）">⬇ 導出題目</button></div>
         </div>
       </div>
 
@@ -1267,7 +1265,7 @@ body,button,input,select,textarea,.timepill,.timepill select{font-family:"Noto S
     </div>
   </div>
   <p class="disclaimer">此題目製作編輯器供尚未取得帳號權限之使用者方便製作題目和轉檔，與 Kahoot 官方網站上的編輯畫面和功能無法完全相同，若已有註冊帳號或收到帳號，請直接於 Kahoot 後台編輯。預覽畫面僅供參考，實際遊戲畫面請從帳號內查看。</p>
-  <div class="copyright">skyeva / 羿璇（小天）製作　© 2026 skyeva. All rights reserved.<span class="ver">　版本 v2026.12.23c</span></div>
+  <div class="copyright">skyeva / 羿璇（小天）製作　© 2026 skyeva. All rights reserved.<span class="ver">　版本 v2026.12.23d</span></div>
 </footer>
 
 <div class="fbbg" id="fbbg"><div class="fb-panel" role="dialog" aria-modal="true" aria-label="意見反饋">
@@ -4638,6 +4636,7 @@ async function openFinish(force){
 };
 $('#resumeBtn').onclick=()=>setView('edit');
 $('#cloudBtn').onclick=()=>openCloudSave();
+$('#exportBtn').onclick=()=>$('#finishBtn').click();
 $('#cloudLoadBtn').onclick=()=>{window.__cloudIn='';openCloudLoad()};
 $('#navMenu').onclick=e=>{e.stopPropagation();const t=$('#top');const o=!t.classList.contains('navopen');t.classList.toggle('navopen',o);$('#navMenu').setAttribute('aria-expanded',o)};
 document.addEventListener('click',e=>{if(!e.target.closest('.topnav,#navMenu'))$('#top').classList.remove('navopen')});
