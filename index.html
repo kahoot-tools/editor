@@ -919,9 +919,9 @@ body,button,input,select,textarea,.timepill,.timepill select{font-family:"Noto S
 .ed-head .blk-h{flex-wrap:wrap;row-gap:8px}
 .ed-head .blk-h h2{white-space:nowrap}
 .clearbtn{margin-left:auto;white-space:nowrap}
-.export-btn{white-space:nowrap;padding:7px 14px;font-size:14px;margin-left:6px}
-#cloudBtn{white-space:nowrap;margin-left:6px;padding:7px 14px;font-size:14px}
-@media (max-width:560px){#cloudBtn .cl-t{display:none}#cloudBtn{padding:7px 11px}.export-btn{padding:7px 12px;font-size:13.5px}#editor .blk-h #stat{flex-basis:100%}}
+.mini-purple{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 2px 0 #3f1f6e;white-space:nowrap;margin-left:6px}
+.mini-purple:hover{filter:brightness(1.08)}
+@media (max-width:560px){#cloudBtn .cl-t{display:none}#editor .blk-h #stat{flex-basis:100%}}
 .blk-h .stat{margin:0 0 0 4px;font-size:14px;white-space:nowrap;align-self:center}
 .ph-q{background:rgba(255,255,255,.94)!important;color:#1f1d1d}
 .ph-no,.ph-type{background:rgba(255,255,255,.82)!important}
@@ -1184,7 +1184,7 @@ body,button,input,select,textarea,.timepill,.timepill select{font-family:"Noto S
     <div class="frame">
       <div class="ed-head">
         <div>
-          <div class="blk-h"><span class="bi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg></span><button type="button" class="mini-btn backbtn" id="backInput" title="回到上傳／貼上文字，繼續辨識題目">← 返回繼續識別</button><h2>題目編輯</h2><div class="stat" id="stat"></div><button class="mini-btn danger clearbtn" id="clearAll">清空全部</button><button type="button" class="btn btn-purple cloud-b" id="cloudBtn" hidden title="存到雲端，換電腦也能用取回碼繼續編輯">☁<span class="cl-t"> 雲端儲存</span></button><button type="button" class="btn btn-purple export-btn" id="exportBtn" title="下載 Excel 或 Excel＋圖片（ZIP）">⬇ 導出題目</button></div>
+          <div class="blk-h"><span class="bi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg></span><button type="button" class="mini-btn backbtn" id="backInput" title="回到上傳／貼上文字，繼續辨識題目">← 返回繼續識別</button><h2>題目編輯</h2><div class="stat" id="stat"></div><button class="mini-btn danger clearbtn" id="clearAll">清空全部</button><button type="button" class="mini-btn mini-purple" id="cloudBtn" hidden title="存到雲端，換電腦也能用取回碼繼續編輯">☁<span class="cl-t"> 雲端儲存</span></button><button type="button" class="mini-btn mini-purple export-btn" id="exportBtn" title="下載 Excel 或 Excel＋圖片（ZIP）">⬇ 導出題目</button></div>
         </div>
       </div>
 
@@ -1264,7 +1264,7 @@ body,button,input,select,textarea,.timepill,.timepill select{font-family:"Noto S
     </div>
   </div>
   <p class="disclaimer">此題目製作編輯器供尚未取得帳號權限之使用者方便製作題目和轉檔，與 Kahoot 官方網站上的編輯畫面和功能無法完全相同，若已有註冊帳號或收到帳號，請直接於 Kahoot 後台編輯。預覽畫面僅供參考，實際遊戲畫面請從帳號內查看。</p>
-  <div class="copyright">skyeva / 羿璇（小天）製作　© 2026 skyeva. All rights reserved.<span class="ver">　版本 v2026.12.23e</span></div>
+  <div class="copyright">skyeva / 羿璇（小天）製作　© 2026 skyeva. All rights reserved.<span class="ver">　版本 v2026.12.23f</span></div>
 </footer>
 
 <div class="fbbg" id="fbbg"><div class="fb-panel" role="dialog" aria-modal="true" aria-label="意見反饋">
@@ -3722,7 +3722,7 @@ async function cloudLoad(code){
   return d;
 }
 function cloudCodeHTML(code,expires){
-  return `<div class="cloud-code">${esc(code)}</div><div class="cloud-note">保存到 <b>${fmtDate(expires)}</b>（最後一次儲存後 30 天自動刪除）。<br>請記下取回碼，或用 LINE 傳給自己；在任何電腦打開這個網站，按「輸入取回碼繼續編輯」就能接著做。</div>`;
+  return `<div class="cloud-code">${esc(code)}</div><div class="cloud-note">保存到 <b>${fmtDate(expires)}</b>（最後一次儲存後 30 天自動刪除）。<br>請記下取回碼，或用 LINE 傳給自己；在任何電腦打開這個網站，按「輸入取回碼繼續編輯」就能接著做。</div><p class="cloud-err" style="margin-top:8px">⚠ 忘記取回碼將無法恢復題目。</p>`;
 }
 // 自訂取回碼：6～20 碼、同時有英文和數字；留空由系統產生
 function askCode(title,intro,pre,err){
@@ -3742,12 +3742,16 @@ async function openCloudSave(){
   }
   let want='',err='';
   if(!has||asNew){
-    const intro=`<p>把目前的題目和圖片存到雲端。請設定一組<b>取回碼</b>，換電腦或之後再打開網站時，輸入取回碼就能繼續編輯。</p><p class="cloud-note">只有按儲存才會上傳；最後一次儲存後 30 天會自動刪除。知道取回碼的人都能打開這份題目，請不要公開張貼。</p>`;
+    const intro=`<p>把目前的題目和圖片存到雲端。請設定一組<b>取回碼</b>，換電腦或之後再打開網站時，輸入取回碼就能繼續編輯。</p><p class="cloud-note">只有按儲存才會上傳；最後一次儲存後 30 天會自動刪除。知道取回碼的人都能打開這份題目，請不要公開張貼。</p><p class="cloud-err">⚠ 忘記取回碼將無法恢復題目，請務必記下來。</p>`;
     for(;;){
       const c=await askCode(asNew?'另存新取回碼':'雲端儲存',intro,want,err);if(c===null)return;
       if(c&&!CODE_OK(c)){want=c;err=c.length<6?'取回碼至少要 6 碼':'取回碼要同時有英文和數字';continue}
       want=c;toast('正在存到雲端…');
-      try{await doCloudSave(asNew||!has,want);return}catch(e){if(e.taken){err=e.message;continue}modal('無法存到雲端',`<p>${esc(e.message)}</p>`,[{label:'好',value:'ok',primary:true}]);return}
+      try{await doCloudSave(asNew||!has,want);return}catch(e){if(e.taken){
+        const o=await modal('這個取回碼已經存在',`<p>取回碼 <b>${esc(want)}</b> 已經存過題目。</p><p>・如果是<b>你自己之前存的</b>（例如換了電腦、清過瀏覽器），可以用目前的內容<b>覆蓋</b>它。</p><p>・如果不是你的，請換一個取回碼。</p><p class="cloud-err">覆蓋後，那組取回碼裡原本的題目就會被取代，無法復原。</p>`,
+          [{label:'換一個取回碼',value:'chg'},{label:'是我的，覆蓋舊資料',value:'own',primary:true}]);
+        if(o==='own'){S.cloud={code:want};try{await doCloudSave(false,'');return}catch(e2){S.cloud=null;if(!e2.taken){modal('無法存到雲端',`<p>${esc(e2.message)}</p>`,[{label:'好',value:'ok',primary:true}]);return}}}
+        err='這個取回碼已經有人用了，請換一個';continue}modal('無法存到雲端',`<p>${esc(e.message)}</p>`,[{label:'好',value:'ok',primary:true}]);return}
     }
   }
   toast('正在存到雲端…');
@@ -4635,7 +4639,7 @@ async function openFinish(force){
 };
 $('#resumeBtn').onclick=()=>setView('edit');
 $('#cloudBtn').onclick=()=>openCloudSave();
-$('#exportBtn').onclick=()=>$('#finishBtn').click();
+$('#exportBtn').onclick=async()=>{if(!S.qs.length){toast('還沒有題目');return}skipCheck=false;if(!await checkBefore())return;openFinish()};
 $('#cloudLoadBtn').onclick=()=>{window.__cloudIn='';openCloudLoad()};
 $('#navMenu').onclick=e=>{e.stopPropagation();const t=$('#top');const o=!t.classList.contains('navopen');t.classList.toggle('navopen',o);$('#navMenu').setAttribute('aria-expanded',o)};
 document.addEventListener('click',e=>{if(!e.target.closest('.topnav,#navMenu'))$('#top').classList.remove('navopen')});
