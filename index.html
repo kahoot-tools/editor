@@ -59,7 +59,6 @@ input[type=checkbox]:checked{background:var(--accent) url("data:image/svg+xml,%3
 .kmini{font-family:Montserrat,sans-serif;font-weight:900;font-size:15px;color:var(--accent);border:2.5px solid var(--accent);border-radius:8px;padding:0 6px;line-height:1.35;letter-spacing:-.02em;background:#fff}
 .grow{flex:1}
 .savechip{font-size:13px;color:var(--muted);white-space:nowrap}
-.cloud-b{background:#fff;border:1.5px solid var(--line);color:var(--accent)}
 .cloud-load{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#fff;border:1.5px dashed var(--line);border-radius:14px;padding:10px 14px;margin:0 0 12px;font-size:14px;color:var(--muted)}
 .cloud-code{font:800 34px/1.1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.18em;color:var(--accent);background:var(--accent-soft);border-radius:12px;padding:12px 10px;text-align:center;margin:10px 0 8px;user-select:all}
 .cloud-in{width:100%;font:800 26px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.25em;text-transform:uppercase;text-align:center;padding:10px;border:2px solid var(--line);border-radius:12px;margin:8px 0}
@@ -921,8 +920,8 @@ body,button,input,select,textarea,.timepill,.timepill select{font-family:"Noto S
 .ed-head .blk-h h2{white-space:nowrap}
 .clearbtn{margin-left:auto;white-space:nowrap}
 .export-btn{white-space:nowrap;padding:7px 14px;font-size:14px;margin-left:6px}
-#cloudBtn{white-space:nowrap;margin-left:6px}
-@media (max-width:560px){#cloudBtn .cl-t{display:none}.export-btn{padding:7px 12px;font-size:13.5px}#editor .blk-h #stat{flex-basis:100%}}
+#cloudBtn{white-space:nowrap;margin-left:6px;padding:7px 14px;font-size:14px}
+@media (max-width:560px){#cloudBtn .cl-t{display:none}#cloudBtn{padding:7px 11px}.export-btn{padding:7px 12px;font-size:13.5px}#editor .blk-h #stat{flex-basis:100%}}
 .blk-h .stat{margin:0 0 0 4px;font-size:14px;white-space:nowrap;align-self:center}
 .ph-q{background:rgba(255,255,255,.94)!important;color:#1f1d1d}
 .ph-no,.ph-type{background:rgba(255,255,255,.82)!important}
@@ -1185,7 +1184,7 @@ body,button,input,select,textarea,.timepill,.timepill select{font-family:"Noto S
     <div class="frame">
       <div class="ed-head">
         <div>
-          <div class="blk-h"><span class="bi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg></span><button type="button" class="mini-btn backbtn" id="backInput" title="回到上傳／貼上文字，繼續辨識題目">← 返回繼續識別</button><h2>題目編輯</h2><div class="stat" id="stat"></div><button class="mini-btn danger clearbtn" id="clearAll">清空全部</button><button type="button" class="mini-btn cloud-b" id="cloudBtn" hidden title="存到雲端，換電腦也能用取回碼繼續編輯">☁<span class="cl-t"> 雲端存檔</span></button><button type="button" class="btn btn-purple export-btn" id="exportBtn" title="下載 Excel 或 Excel＋圖片（ZIP）">⬇ 導出題目</button></div>
+          <div class="blk-h"><span class="bi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg></span><button type="button" class="mini-btn backbtn" id="backInput" title="回到上傳／貼上文字，繼續辨識題目">← 返回繼續識別</button><h2>題目編輯</h2><div class="stat" id="stat"></div><button class="mini-btn danger clearbtn" id="clearAll">清空全部</button><button type="button" class="btn btn-purple cloud-b" id="cloudBtn" hidden title="存到雲端，換電腦也能用取回碼繼續編輯">☁<span class="cl-t"> 雲端儲存</span></button><button type="button" class="btn btn-purple export-btn" id="exportBtn" title="下載 Excel 或 Excel＋圖片（ZIP）">⬇ 導出題目</button></div>
         </div>
       </div>
 
@@ -1265,7 +1264,7 @@ body,button,input,select,textarea,.timepill,.timepill select{font-family:"Noto S
     </div>
   </div>
   <p class="disclaimer">此題目製作編輯器供尚未取得帳號權限之使用者方便製作題目和轉檔，與 Kahoot 官方網站上的編輯畫面和功能無法完全相同，若已有註冊帳號或收到帳號，請直接於 Kahoot 後台編輯。預覽畫面僅供參考，實際遊戲畫面請從帳號內查看。</p>
-  <div class="copyright">skyeva / 羿璇（小天）製作　© 2026 skyeva. All rights reserved.<span class="ver">　版本 v2026.12.23d</span></div>
+  <div class="copyright">skyeva / 羿璇（小天）製作　© 2026 skyeva. All rights reserved.<span class="ver">　版本 v2026.12.23e</span></div>
 </footer>
 
 <div class="fbbg" id="fbbg"><div class="fb-panel" role="dialog" aria-modal="true" aria-label="意見反饋">
@@ -3683,7 +3682,7 @@ function applySnapshot(d){
 }
 
 /* ================= 雲端草稿（取回碼） ================= */
-// Cloudflare Worker 的網址（cloud/worker.js）；空字串＝不開放雲端存檔
+// Cloudflare Worker 的網址（cloud/worker.js）；空字串＝不開放雲端儲存
 const CLOUD_API='https://fragrant-snow-kahoot-save6070.skycommon2.workers.dev';
 const cloudOn=()=>!!CLOUD_API;
 const CODE_OK=c=>/^(?=.*[A-Z])(?=.*[0-9])[A-Z0-9]{6,20}$/.test(c);
@@ -3737,15 +3736,15 @@ async function openCloudSave(){
   const has=S.cloud&&S.cloud.code;
   let asNew=false;
   if(has){
-    const v=await modal('雲端存檔',`<p>這份題目已經存過雲端，取回碼：</p>${cloudCodeHTML(S.cloud.code,S.cloud.expires)}<p class="cloud-note" style="margin-top:8px">按「更新雲端存檔」會用目前的內容覆蓋，取回碼不變。</p>`,
-      [{label:'取消',value:''},{label:'另存一個新取回碼',value:'new'},{label:'更新雲端存檔',value:'upd',primary:true}]);
+    const v=await modal('雲端儲存',`<p>這份題目已經存過雲端，取回碼：</p>${cloudCodeHTML(S.cloud.code,S.cloud.expires)}<p class="cloud-note" style="margin-top:8px">按「更新雲端儲存」會用目前的內容覆蓋，取回碼不變。</p>`,
+      [{label:'取消',value:''},{label:'另存一個新取回碼',value:'new'},{label:'更新雲端儲存',value:'upd',primary:true}]);
     if(!v)return;asNew=v==='new';
   }
   let want='',err='';
   if(!has||asNew){
     const intro=`<p>把目前的題目和圖片存到雲端。請設定一組<b>取回碼</b>，換電腦或之後再打開網站時，輸入取回碼就能繼續編輯。</p><p class="cloud-note">只有按儲存才會上傳；最後一次儲存後 30 天會自動刪除。知道取回碼的人都能打開這份題目，請不要公開張貼。</p>`;
     for(;;){
-      const c=await askCode(asNew?'另存新取回碼':'雲端存檔',intro,want,err);if(c===null)return;
+      const c=await askCode(asNew?'另存新取回碼':'雲端儲存',intro,want,err);if(c===null)return;
       if(c&&!CODE_OK(c)){want=c;err=c.length<6?'取回碼至少要 6 碼':'取回碼要同時有英文和數字';continue}
       want=c;toast('正在存到雲端…');
       try{await doCloudSave(asNew||!has,want);return}catch(e){if(e.taken){err=e.message;continue}modal('無法存到雲端',`<p>${esc(e.message)}</p>`,[{label:'好',value:'ok',primary:true}]);return}
@@ -3756,7 +3755,7 @@ async function openCloudSave(){
 }
 async function doCloudSave(isNew,want){
   const r=await cloudSave(isNew,want);
-  const act=await modal(isNew?'已存到雲端':'已更新雲端存檔',cloudCodeHTML(r.code,r.expires),[{label:'複製取回碼',value:'copy'},{label:'好',value:'ok',primary:true}]);
+  const act=await modal(isNew?'已存到雲端':'已更新雲端儲存',cloudCodeHTML(r.code,r.expires),[{label:'複製取回碼',value:'copy'},{label:'好',value:'ok',primary:true}]);
   if(act==='copy'){try{await navigator.clipboard.writeText(r.code);toast('已複製取回碼 '+r.code)}catch(e){toast('取回碼：'+r.code)}}
 }
 async function openCloudLoad(pre){
@@ -3774,8 +3773,8 @@ async function openCloudLoad(pre){
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='cloudIn'){e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'');window.__cloudIn=e.target.value}});
 document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='cloudIn'&&e.key==='Enter'){e.preventDefault();const b=[...document.querySelectorAll('#mBtns button')].pop();b&&b.click()}});
 function cloudUI(){const on=cloudOn();
-  if(on&&!cloudUI.done){cloudUI.done=1;const t=$('#pvTxt');if(t)t.innerHTML='<b>安心使用：檔案與題目預設不會上傳到網路</b><br>上傳的檔案、圖片和題目都只在你的瀏覽器中處理；只有你按「☁ 雲端存檔」時才會存到雲端，最後一次儲存後 30 天自動刪除。';
-    const sub=document.querySelector('#guideBlk .blk-sub');if(sub)sub.textContent='5 個步驟做好 Kahoot 題目。檔案和題目預設只在你的瀏覽器裡處理；做到一半會自動存草稿，換電腦可以用「☁ 雲端存檔」。'}
+  if(on&&!cloudUI.done){cloudUI.done=1;const t=$('#pvTxt');if(t)t.innerHTML='<b>安心使用：檔案與題目預設不會上傳到網路</b><br>上傳的檔案、圖片和題目都只在你的瀏覽器中處理；只有你按「☁ 雲端儲存」時才會存到雲端，最後一次儲存後 30 天自動刪除。';
+    const sub=document.querySelector('#guideBlk .blk-sub');if(sub)sub.textContent='5 個步驟做好 Kahoot 題目。檔案和題目預設只在你的瀏覽器裡處理；做到一半會自動存草稿，換電腦可以用「☁ 雲端儲存」。'}
   const b=$('#cloudBtn');if(b)b.hidden=!on||S.view!=='edit';const l=$('#cloudLoad');if(l)l.hidden=!on||S.view!=='input'}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&savePending)save(true)});
 window.addEventListener('pagehide',()=>{if(savePending)save(true)});
