@@ -7,6 +7,7 @@
 // POST   /d?code=X   新存一份，自訂取回碼（6～20 碼，要有英文和數字；已被用走回 409）
 // GET    /d/CODE     用取回碼讀取
 // PUT    /d/CODE     覆蓋同一個取回碼的草稿（期限重新算 30 天）
+//                     帶 X-Base-Version（叫出／上次存檔時的版本）：雲端已被別台更新過 → 409 conflict；?force=1 直接覆蓋
 // DELETE /d/CODE     刪除這份雲端資料（含分段）
 // 管理頁用（要帶 Authorization: Bearer ADMIN_KEY）：
 // GET    /admin/list          列出所有存檔（取回碼、標題、LINE 名稱、題數、大小、時間）；?txt=1 連題目文字一起給（搜尋用）
@@ -18,7 +19,8 @@ const CHUNK = 20 * 1024 * 1024;                    // KV 單筆上限 25MB → �
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET,POST,PUT,DELETE,OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type,Authorization,X-Draft-Info',
+  'Access-Control-Allow-Headers': 'Content-Type,Authorization,X-Draft-Info,X-Base-Version',
+  'Access-Control-Expose-Headers': 'X-Version',
   'Access-Control-Max-Age': '86400',
 };
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...CORS, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
@@ -122,8 +124,9 @@ export default {
       let code;
       if (want) { if (await env.DRAFTS.get(want)) return json({ error: 'taken' }, 409); code = want; }
       else { code = gen(); for (let i = 0; i < 5 && await env.DRAFTS.get(code); i++) code = gen(); }
-      await store(env, code, b.t, infoOf(req, b.t.length));
-      return json({ code, expires: Date.now() + TTL * 1000 });
+      const meta = infoOf(req, b.t.length);
+      await store(env, code, b.t, meta);
+      return json({ code, expires: Date.now() + TTL * 1000, ver: meta.t });
     }
 
     const m = url.pathname.match(/^\/d\/([A-Za-z0-9]{6,20})$/);
@@ -134,15 +137,22 @@ export default {
       if (f && f.n >= 10 && Date.now() - f.t < 10 * 60e3) return json({ error: 'too_many' }, 429);
       const miss = () => { fails.set(ip, { n: (f && Date.now() - f.t < 10 * 60e3 ? f.n : 0) + 1, t: Date.now() }); return json({ error: 'not_found' }, 404); };
       if (req.method === 'GET') {
+        const head = await env.DRAFTS.getWithMetadata(code);
         const v = await load(env, code);
         if (!v) return miss();
-        return new Response(v, { headers: { ...CORS, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
+        return new Response(v, { headers: { ...CORS, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Version': String((head.metadata && head.metadata.t) || 0) } });
       }
       if (req.method === 'PUT') {
-        if (!(await env.DRAFTS.get(code))) return miss();
+        const head = await env.DRAFTS.getWithMetadata(code);
+        if (head.value == null) return miss();
+        // 衝突檢查：雲端版本比這台叫出／上次存的還新 → 別台電腦更新過
+        const cur = (head.metadata && head.metadata.t) || 0, base = +req.headers.get('X-Base-Version') || 0;
+        if (!url.searchParams.get('force') && base && cur && cur > base)
+          return json({ error: 'conflict', ver: cur, title: (head.metadata && head.metadata.title) || '', n: (head.metadata && head.metadata.n) || 0 }, 409);
         const b = await readBody(req); if (b.err) return b.err;
-        await store(env, code, b.t, infoOf(req, b.t.length));
-        return json({ code, expires: Date.now() + TTL * 1000 });
+        const meta = infoOf(req, b.t.length);
+        await store(env, code, b.t, meta);
+        return json({ code, expires: Date.now() + TTL * 1000, ver: meta.t });
       }
       if (req.method === 'DELETE') {
         if (!(await remove(env, code))) return miss();
