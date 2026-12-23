@@ -63,7 +63,7 @@ input[type=checkbox]:checked{background:var(--accent) url("data:image/svg+xml,%3
 .cloud-code{font:800 34px/1.1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.18em;color:var(--accent);background:var(--accent-soft);border-radius:12px;padding:12px 10px;text-align:center;margin:10px 0 8px;user-select:all}
 .cloud-in{width:100%;font:800 26px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.25em;text-transform:uppercase;text-align:center;padding:10px;border:2px solid var(--line);border-radius:12px;margin:8px 0}
 .cloud-note{font-size:13px;color:var(--muted);line-height:1.6}
-.btn-del{color:#c0262d!important;margin-right:auto}
+.btn-del{color:#c0262d!important}
 .btn-red{background:#c0262d;color:#fff;border-color:#c0262d}
 .cloud-err{color:#c0262d;font-weight:700;font-size:13.5px;margin:0 0 6px}
 .cloud-in{font-size:22px!important;letter-spacing:.12em!important}
@@ -328,9 +328,12 @@ footer p{color:var(--muted);font-size:14px}
 .copyright{text-align:center;font-size:12.5px;color:var(--muted);padding:0 0 18px}
 
 /* modal + toast */
+.m-x{position:absolute;top:12px;right:12px;width:34px;height:34px;border:0;background:none;border-radius:10px;font-size:18px;line-height:1;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.m-x:hover{background:var(--accent-soft);color:var(--accent)}
+#mTitle{padding-right:34px}
 .mbg{position:fixed;inset:0;background:rgba(31,26,44,.45);display:none;align-items:center;justify-content:center;z-index:60;padding:16px}
 .mbg.show{display:flex}
-.modal{background:#fff;border-radius:20px;max-width:520px;width:100%;padding:22px 24px;box-shadow:0 8px 0 var(--line),0 24px 60px rgba(0,0,0,.3)}
+.modal{position:relative;background:#fff;border-radius:20px;max-width:520px;width:100%;padding:22px 24px;box-shadow:0 8px 0 var(--line),0 24px 60px rgba(0,0,0,.3)}
 .modal h3{font-size:20px;margin-bottom:8px}
 .mbody{font-size:15px;line-height:1.7;max-height:55vh;overflow:auto}
 .mbody textarea,.mbody select{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;margin-top:4px}
@@ -429,7 +432,7 @@ footer p{color:var(--muted);font-size:14px}
 /* pin editor */
 .pin-bg{position:fixed;inset:0;background:rgba(31,26,44,.55);z-index:65;display:flex;align-items:center;justify-content:center;padding:12px}
 .pin-modal{background:#fff;border-radius:20px;width:min(980px,100%);max-height:96vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.35)}
-.pin-head{padding:16px 22px;font-weight:900;font-size:18px;border-bottom:1px solid var(--line)}
+.pin-head{position:relative;padding:16px 56px 16px 22px;font-weight:900;font-size:18px;border-bottom:1px solid var(--line)}
 .pin-main{display:flex;gap:14px;padding:16px;background:var(--sunken);min-height:0;flex:1}
 .pin-tools{display:flex;flex-direction:column;gap:6px;background:#fff;border-radius:12px;padding:6px;align-self:flex-start;box-shadow:0 2px 0 var(--line)}
 .pin-tools button{width:44px;height:44px;border:0;border-radius:10px;background:#fff;display:grid;place-items:center;color:var(--ink)}
@@ -1273,7 +1276,7 @@ body,button,input,select,textarea,.timepill,.timepill select{font-family:"Noto S
     </div>
   </div>
   <p class="disclaimer">此題目製作編輯器供尚未取得帳號權限之使用者方便製作題目和轉檔，與 Kahoot 官方網站上的編輯畫面和功能無法完全相同，若已有註冊帳號或收到帳號，請直接於 Kahoot 後台編輯。預覽畫面僅供參考，實際遊戲畫面請從帳號內查看。</p>
-  <div class="copyright">skyeva / 羿璇（小天）製作　© 2026 skyeva. All rights reserved.<span class="ver">　版本 v2026.12.23l</span></div>
+  <div class="copyright">skyeva / 羿璇（小天）製作　© 2026 skyeva. All rights reserved.<span class="ver">　版本 v2026.12.23m</span></div>
 </footer>
 
 <div class="fbbg" id="fbbg"><div class="fb-panel" role="dialog" aria-modal="true" aria-label="意見反饋">
@@ -1306,7 +1309,7 @@ body,button,input,select,textarea,.timepill,.timepill select{font-family:"Noto S
   <input type="file" hidden id="bgFile" accept=".jpg,.jpeg,.png,.gif,.webp,image/jpeg,image/png,image/gif,image/webp">
   <div id="bgErr"></div>
 </div></div>
-<div class="mbg" id="mbg"><div class="modal" role="dialog" aria-modal="true"><h3 id="mTitle"></h3><div class="mbody" id="mBody"></div><div class="mbtns" id="mBtns"></div></div></div>
+<div class="mbg" id="mbg"><div class="modal" role="dialog" aria-modal="true"><button type="button" class="m-x" id="mX" aria-label="關閉">✕</button><h3 id="mTitle"></h3><div class="mbody" id="mBody"></div><div class="mbtns" id="mBtns"></div></div></div>
 <div class="toast" id="toast"></div>
 <div class="pv-bg" id="pvbg" hidden>
   <div class="pv-main">
@@ -1474,7 +1477,15 @@ function modal(title,html,buttons,cls){
   return new Promise(res=>{
     $('#mbg .modal').className='modal'+(cls?' '+cls:'');$('#mTitle').textContent=title;$('#mBody').innerHTML=html;
     const box=$('#mBtns');box.innerHTML='';
-    buttons.forEach(b=>{const el=document.createElement('button');el.className='btn '+(b.cls||(b.primary?'btn-purple':'btn-ghost'));el.textContent=b.label;if(b.disabled){el.disabled=true;el.title=b.disabled}el.onclick=()=>{$('#mbg').classList.remove('show');res(b.value)};box.appendChild(el)});
+    // 「取消」不放按鈕，改成右上角 ✕（按 Esc 也可以）
+    const ci=buttons.findIndex(b=>/^取消/.test(b.label));const cancelVal=ci>=0?buttons[ci].value:null;
+    if(ci>=0)buttons=buttons.filter((b,i)=>i!==ci);
+    const close=v=>{$('#mbg').classList.remove('show');document.removeEventListener('keydown',onEsc);res(v)};
+    const onEsc=e=>{if(e.key==='Escape'&&$('#mbg').classList.contains('show')){e.preventDefault();close(cancelVal)}};
+    document.addEventListener('keydown',onEsc);
+    $('#mX').onclick=()=>close(cancelVal);
+    box.hidden=!buttons.length;
+    buttons.forEach(b=>{const el=document.createElement('button');el.className='btn '+(b.cls||(b.primary?'btn-purple':'btn-ghost'));el.textContent=b.label;if(b.disabled){el.disabled=true;el.title=b.disabled}el.onclick=()=>close(b.value);box.appendChild(el)});
     $('#mbg').classList.add('show');
   });
 }
@@ -3581,12 +3592,12 @@ function openPinEditor(q){
     free:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 8 9l2 9h4l2-9z"/><circle cx="12" cy="11" r="1.4"/><path d="M10 21h4"/></svg>',
     clear:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m7 21-4-4L14 6l6 6-9 9z"/><path d="M7 21h13"/></svg>'};
   ov.innerHTML=`<div class="pin-modal" role="dialog" aria-modal="true" aria-label="標示正確位置">
-    <div class="pin-head">新增正確標選區域</div>
+    <div class="pin-head">新增正確標選區域<button type="button" class="m-x" data-pin="cancel" aria-label="關閉">✕</button></div>
     <div class="pin-main">
       <div class="pin-tools"><button data-tool="rect" class="on" title="長方形" aria-label="長方形">${ic.rect}</button><button data-tool="ellipse" title="橢圓" aria-label="橢圓">${ic.ellipse}</button><button data-tool="free" title="任意形狀" aria-label="任意形狀">${ic.free}</button><hr><button data-tool="clear" title="清除區域" aria-label="清除區域">${ic.clear}</button></div>
       <div class="pin-stage"><canvas></canvas><p class="pin-tip">選擇形狀後，在圖片上拖曳畫出正確區域（重新畫會取代舊的）</p></div>
     </div>
-    <div class="pin-foot"><button class="btn btn-ghost" data-pin="cancel">取消</button><button class="btn btn-purple" data-pin="save">儲存</button></div></div>`;
+    <div class="pin-foot"><button class="btn btn-purple" data-pin="save">儲存</button></div></div>`;
   document.body.appendChild(ov);
   const cv=ov.querySelector('canvas'),ctx=cv.getContext('2d');
   let tool='rect',shape=q.pin?JSON.parse(JSON.stringify(q.pin.shape)):null,drawing=null,start=null,W=0,H=0;
@@ -3763,8 +3774,8 @@ async function openCloudSave(){
   const has=S.cloud&&S.cloud.code;
   let asNew=false;
   if(has){
-    const v=await modal('雲端儲存',`<p>這份題目已經存過雲端，取回碼：</p>${cloudCodeHTML(S.cloud.code,S.cloud.expires)}<p class="cloud-note" style="margin-top:8px">按「更新雲端儲存」會用目前的內容覆蓋，取回碼不變。</p>`,
-      [{label:'🗑 刪除雲端資料',value:'del',cls:'btn-ghost btn-del'},{label:'取消',value:''},{label:'另存新取回碼',value:'new'},{label:'更新雲端儲存',value:'upd',primary:true}]);
+    const v=await modal('雲端儲存',`<p>這份題目已經存過雲端，取回碼：</p>${cloudCodeHTML(S.cloud.code,S.cloud.expires)}<p class="cloud-note" style="margin-top:8px">按「儲存更新」會用目前的內容覆蓋，取回碼不變；「另存新檔」會另外存一份、用新的取回碼。</p>`,
+      [{label:'另存新檔',value:'new'},{label:'🗑 刪除雲端資料',value:'del',cls:'btn-ghost btn-del'},{label:'儲存更新',value:'upd',primary:true},{label:'取消',value:''}]);
     if(!v)return;
     if(v==='del'){await openCloudDelete();return}
     asNew=v==='new';
@@ -3793,8 +3804,8 @@ const fmtDT=t=>{const d=new Date(t);const p=n=>String(n).padStart(2,'0');return 
 async function cloudConflict(e){
   const code=S.cloud.code;
   const v=await modal('雲端上有比較新的版本',`<p>取回碼 <b>${esc(code)}</b> 在 <b>${e.ver?fmtDT(e.ver):'稍早'}</b> 被其他電腦（或另一個分頁）更新過，你目前編輯的是比較舊的版本。</p><p>直接更新會<b>蓋掉那次的修改</b>，請選擇：</p>
-    <p class="cloud-note">・<b>載入雲端最新版</b>：換成雲端那份，<b>這台電腦這次的修改會不見</b><br>・<b>用我的覆蓋</b>：確定雲端那次的修改不需要，用目前這份蓋過去<br>・<b>另存新取回碼</b>：兩份都留著，之後再自己對照</p>`,
-    [{label:'取消',value:''},{label:'另存新取回碼',value:'new'},{label:'載入雲端最新版',value:'load'},{label:'用我的覆蓋',value:'force',cls:'btn-red'}]);
+    <p class="cloud-note">・<b>載入雲端最新版</b>：換成雲端那份，<b>這台電腦這次的修改會不見</b><br>・<b>用我的覆蓋</b>：確定雲端那次的修改不需要，用目前這份蓋過去<br>・<b>另存新檔</b>：用新的取回碼另外存一份，兩份都留著，之後再自己對照</p>`,
+    [{label:'取消',value:''},{label:'另存新檔',value:'new'},{label:'載入雲端最新版',value:'load'},{label:'用我的覆蓋',value:'force',cls:'btn-red'}]);
   if(v==='new')return saveWithNewCode(true);
   if(v==='force'){try{await doCloudSave(false,'',true)}catch(e2){modal('無法存到雲端',`<p>${esc(e2.message)}</p>`,[{label:'好',value:'ok',primary:true}])}return}
   if(v==='load'){cloudState('busy');try{await cloudLoad(code);cloudState('');render();toast(`已載入雲端最新版（${S.qs.length} 題）`)}catch(e2){cloudState('');modal('叫不出題目',`<p>${esc(e2.message)}</p>`,[{label:'好',value:'ok',primary:true}])}}
