@@ -1267,7 +1267,7 @@ body,button,input,select,textarea,.timepill,.timepill select{font-family:"Noto S
     </div>
   </div>
   <p class="disclaimer">此題目製作編輯器供尚未取得帳號權限之使用者方便製作題目和轉檔，與 Kahoot 官方網站上的編輯畫面和功能無法完全相同，若已有註冊帳號或收到帳號，請直接於 Kahoot 後台編輯。預覽畫面僅供參考，實際遊戲畫面請從帳號內查看。</p>
-  <div class="copyright">skyeva / 羿璇（小天）製作　© 2026 skyeva. All rights reserved.<span class="ver">　版本 v2026.12.23g</span></div>
+  <div class="copyright">skyeva / 羿璇（小天）製作　© 2026 skyeva. All rights reserved.<span class="ver">　版本 v2026.12.23h</span></div>
 </footer>
 
 <div class="fbbg" id="fbbg"><div class="fb-panel" role="dialog" aria-modal="true" aria-label="意見反饋">
@@ -3693,14 +3693,24 @@ const fmtDate=t=>{const d=new Date(t);return `${d.getFullYear()}/${d.getMonth()+
 const blobToData=b=>new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=()=>rej(fr.error);fr.readAsDataURL(b)});
 function dataToBlob(u){const i=u.indexOf(',');const mime=(u.slice(0,i).match(/data:([^;,]+)/)||[])[1]||'application/octet-stream';const bin=atob(u.slice(i+1));const a=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)a[k]=bin.charCodeAt(k);return new Blob([a],{type:mime})}
 // 圖片（Blob）轉成文字才能存上雲端；讀回來再轉回 Blob
-async function packBlobs(o){if(o instanceof Blob)return {__blob:await blobToData(o)};if(Array.isArray(o))return Promise.all(o.map(packBlobs));
+// 雲端用的圖片：太大的照片縮到長邊 2048、重新壓縮（畫質幾乎看不出差別），GIF 和小圖不動
+async function shrinkImg(b){
+  try{if(!/^image\/(jpe?g|png|webp|bmp)$/i.test(b.type)||b.size<450*1024)return b;
+    const bm=await createImageBitmap(b);const k=Math.min(1,2048/Math.max(bm.width,bm.height));
+    const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);
+    c.getContext('2d').drawImage(bm,0,0,c.width,c.height);bm.close&&bm.close();
+    const type=/png|webp/i.test(b.type)?'image/webp':'image/jpeg';
+    const out=await new Promise(r=>c.toBlob(r,type,.88));
+    return out&&out.size<b.size?out:b}catch(e){return b}
+}
+async function packBlobs(o){if(o instanceof Blob)return {__blob:await blobToData(await shrinkImg(o))};if(Array.isArray(o))return Promise.all(o.map(packBlobs));
   if(o&&typeof o==='object'){const r={};for(const k of Object.keys(o)){if(k==='url')continue;r[k]=await packBlobs(o[k])}return r}return o}
 function unpackBlobs(o){if(Array.isArray(o))return o.map(unpackBlobs);if(o&&typeof o==='object'){if(typeof o.__blob==='string')return dataToBlob(o.__blob);const r={};for(const k of Object.keys(o))r[k]=unpackBlobs(o[k]);return r}return o}
 async function cloudReq(method,path,body){
   let r;try{r=await fetch(CLOUD_API.replace(/\/$/,'')+path,{method,headers:body?{'Content-Type':'application/json'}:{},body,cache:'no-store'})}
   catch(e){throw new Error('連不上雲端，請確認網路後再試一次')}
   if(r.status===404)throw new Error('找不到這個取回碼，可能打錯了，或已經超過 30 天被刪除');
-  if(r.status===413)throw new Error('題目圖片太多太大（超過 24MB），雲端存不下，請先刪掉或換小一點的圖片');
+  if(r.status===413)throw new Error('題目圖片太多太大（超過 90MB），雲端存不下，請先刪掉或換小一點的圖片');
   if(r.status===409)throw Object.assign(new Error('這個取回碼已經有人用了，請換一個'),{taken:true});
   if(r.status===400)throw new Error('取回碼格式不對：要 6～20 碼，而且要同時有英文和數字');
   if(r.status===429)throw new Error('輸入錯誤太多次，請 10 分鐘後再試');
@@ -3710,7 +3720,7 @@ async function cloudReq(method,path,body){
 async function cloudSave(asNew,want){
   const snap=snapshot();delete snap.cloud;
   const body=JSON.stringify({kind:'kahoot-editor-draft',v:1,saved:Date.now(),data:await packBlobs(snap)});
-  if(body.length>24*1024*1024)throw new Error('題目圖片太多太大（超過 24MB），雲端存不下，請先刪掉或換小一點的圖片');
+  if(body.length>90*1024*1024)throw new Error('題目圖片太多太大（超過 90MB），雲端存不下，請先刪掉或換小一點的圖片');
   const res=S.cloud&&S.cloud.code&&!asNew?await cloudReq('PUT','/d/'+S.cloud.code,body):await cloudReq('POST','/d'+(want?'?code='+encodeURIComponent(want):''),body);
   S.cloud={code:res.code,expires:res.expires,saved:Date.now()};save(true);return res;
 }
