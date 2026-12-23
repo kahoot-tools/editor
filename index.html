@@ -60,12 +60,16 @@ input[type=checkbox]:checked{background:var(--accent) url("data:image/svg+xml,%3
 .grow{flex:1}
 .savechip{font-size:13px;color:var(--muted);white-space:nowrap}
 .cloud-b{background:#fff;border:1.5px solid var(--line);color:var(--accent)}
-@media (max-width:1440px){.cloud-b .cl-t{display:none}}
+@media (max-width:1700px){.cloud-b .cl-t{display:none}}
+@media (max-width:1440px){.savechip .sc-l{display:none}}
+@media (min-width:861px) and (max-width:1250px){.savechip{display:none}}
 @media (min-width:861px) and (max-width:1120px){.brand .bt{display:none}}
 .cloud-load{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#fff;border:1.5px dashed var(--line);border-radius:14px;padding:10px 14px;margin:0 0 12px;font-size:14px;color:var(--muted)}
 .cloud-code{font:800 34px/1.1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.18em;color:var(--accent);background:var(--accent-soft);border-radius:12px;padding:12px 10px;text-align:center;margin:10px 0 8px;user-select:all}
 .cloud-in{width:100%;font:800 26px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.25em;text-transform:uppercase;text-align:center;padding:10px;border:2px solid var(--line);border-radius:12px;margin:8px 0}
 .cloud-note{font-size:13px;color:var(--muted);line-height:1.6}
+.cloud-err{color:#c0262d;font-weight:700;font-size:13.5px;margin:0 0 6px}
+.cloud-in{font-size:22px!important;letter-spacing:.12em!important}
 .savechip.ok{color:var(--good)}
 
 /* banner */
@@ -1263,7 +1267,7 @@ body,button,input,select,textarea,.timepill,.timepill select{font-family:"Noto S
     </div>
   </div>
   <p class="disclaimer">此題目製作編輯器供尚未取得帳號權限之使用者方便製作題目和轉檔，與 Kahoot 官方網站上的編輯畫面和功能無法完全相同，若已有註冊帳號或收到帳號，請直接於 Kahoot 後台編輯。預覽畫面僅供參考，實際遊戲畫面請從帳號內查看。</p>
-  <div class="copyright">skyeva / 羿璇（小天）製作　© 2026 skyeva. All rights reserved.<span class="ver">　版本 v2026.12.23a</span></div>
+  <div class="copyright">skyeva / 羿璇（小天）製作　© 2026 skyeva. All rights reserved.<span class="ver">　版本 v2026.12.23b</span></div>
 </footer>
 
 <div class="fbbg" id="fbbg"><div class="fb-panel" role="dialog" aria-modal="true" aria-label="意見反饋">
@@ -3682,8 +3686,9 @@ function applySnapshot(d){
 
 /* ================= 雲端草稿（取回碼） ================= */
 // Cloudflare Worker 的網址（cloud/worker.js）；空字串＝不開放雲端存檔
-const CLOUD_API='';
+const CLOUD_API='https://fragrant-snow-kahoot-save6070.skycommon2.workers.dev';
 const cloudOn=()=>!!CLOUD_API;
+const CODE_OK=c=>/^(?=.*[A-Z])(?=.*[0-9])[A-Z0-9]{6,20}$/.test(c);
 const fmtDate=t=>{const d=new Date(t);return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`};
 const blobToData=b=>new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=()=>rej(fr.error);fr.readAsDataURL(b)});
 function dataToBlob(u){const i=u.indexOf(',');const mime=(u.slice(0,i).match(/data:([^;,]+)/)||[])[1]||'application/octet-stream';const bin=atob(u.slice(i+1));const a=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)a[k]=bin.charCodeAt(k);return new Blob([a],{type:mime})}
@@ -3696,15 +3701,17 @@ async function cloudReq(method,path,body){
   catch(e){throw new Error('連不上雲端，請確認網路後再試一次')}
   if(r.status===404)throw new Error('找不到這個取回碼，可能打錯了，或已經超過 30 天被刪除');
   if(r.status===413)throw new Error('題目圖片太多太大（超過 24MB），雲端存不下，請先刪掉或換小一點的圖片');
+  if(r.status===409)throw Object.assign(new Error('這個取回碼已經有人用了，請換一個'),{taken:true});
+  if(r.status===400)throw new Error('取回碼格式不對：要 6～20 碼，而且要同時有英文和數字');
   if(r.status===429)throw new Error('輸入錯誤太多次，請 10 分鐘後再試');
   if(!r.ok)throw new Error('雲端暫時無法使用（'+r.status+'），請稍後再試');
   return r.json();
 }
-async function cloudSave(asNew){
+async function cloudSave(asNew,want){
   const snap=snapshot();delete snap.cloud;
   const body=JSON.stringify({kind:'kahoot-editor-draft',v:1,saved:Date.now(),data:await packBlobs(snap)});
   if(body.length>24*1024*1024)throw new Error('題目圖片太多太大（超過 24MB），雲端存不下，請先刪掉或換小一點的圖片');
-  const res=S.cloud&&S.cloud.code&&!asNew?await cloudReq('PUT','/d/'+S.cloud.code,body):await cloudReq('POST','/d',body);
+  const res=S.cloud&&S.cloud.code&&!asNew?await cloudReq('PUT','/d/'+S.cloud.code,body):await cloudReq('POST','/d'+(want?'?code='+encodeURIComponent(want):''),body);
   S.cloud={code:res.code,expires:res.expires,saved:Date.now()};save(true);return res;
 }
 async function cloudLoad(code){
@@ -3720,27 +3727,48 @@ async function cloudLoad(code){
 function cloudCodeHTML(code,expires){
   return `<div class="cloud-code">${esc(code)}</div><div class="cloud-note">保存到 <b>${fmtDate(expires)}</b>（最後一次儲存後 30 天自動刪除）。<br>請記下取回碼，或用 LINE 傳給自己；在任何電腦打開這個網站，按「輸入取回碼繼續編輯」就能接著做。</div>`;
 }
+// 自訂取回碼：6～20 碼、同時有英文和數字；留空由系統產生
+function askCode(title,intro,pre,err){
+  window.__cloudIn=pre||'';
+  return modal(title,`${intro}<input class="cloud-in" id="cloudIn" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(pre||'')}" placeholder="例如 WANG1225">
+    ${err?`<p class="cloud-err">${esc(err)}</p>`:''}<p class="cloud-note">・至少 6 碼，要同時有<b>英文和數字</b>（大小寫都可以）<br>・不想自己想可以留空，系統會產生一組<br>・請避免太好猜的，例如 ABC123、生日</p>`,
+    [{label:'取消',value:''},{label:'☁ 儲存到雲端',value:'go',primary:true}]).then(v=>v?(window.__cloudIn||'').toUpperCase().replace(/[^A-Z0-9]/g,''):null);
+}
 async function openCloudSave(){
   if(!S.qs.some(q=>q.text.trim()||q.options.some(Boolean))){toast('還沒有題目可以存');return}
   const has=S.cloud&&S.cloud.code;
-  const html=has?`<p>這份題目已經存過雲端，取回碼：</p>${cloudCodeHTML(S.cloud.code,S.cloud.expires)}<p class="cloud-note" style="margin-top:8px">按「更新雲端存檔」會用目前的內容覆蓋，取回碼不變。</p>`
-    :`<p>把目前的題目和圖片存到雲端，會得到一組 <b>6 碼取回碼</b>。換電腦或之後再打開網站時，輸入取回碼就能繼續編輯。</p><p class="cloud-note">只有按這個按鈕才會上傳；最後一次儲存後 30 天會自動刪除。知道取回碼的人都能打開這份題目，請不要公開張貼。</p>`;
-  const btns=has?[{label:'取消',value:''},{label:'另存一個新取回碼',value:'new'},{label:'更新雲端存檔',value:'upd',primary:true}]:[{label:'取消',value:''},{label:'☁ 儲存到雲端',value:'upd',primary:true}];
-  const v=await modal('雲端存檔',html,btns);if(!v)return;
+  let asNew=false;
+  if(has){
+    const v=await modal('雲端存檔',`<p>這份題目已經存過雲端，取回碼：</p>${cloudCodeHTML(S.cloud.code,S.cloud.expires)}<p class="cloud-note" style="margin-top:8px">按「更新雲端存檔」會用目前的內容覆蓋，取回碼不變。</p>`,
+      [{label:'取消',value:''},{label:'另存一個新取回碼',value:'new'},{label:'更新雲端存檔',value:'upd',primary:true}]);
+    if(!v)return;asNew=v==='new';
+  }
+  let want='',err='';
+  if(!has||asNew){
+    const intro=`<p>把目前的題目和圖片存到雲端。請設定一組<b>取回碼</b>，換電腦或之後再打開網站時，輸入取回碼就能繼續編輯。</p><p class="cloud-note">只有按儲存才會上傳；最後一次儲存後 30 天會自動刪除。知道取回碼的人都能打開這份題目，請不要公開張貼。</p>`;
+    for(;;){
+      const c=await askCode(asNew?'另存新取回碼':'雲端存檔',intro,want,err);if(c===null)return;
+      if(c&&!CODE_OK(c)){want=c;err=c.length<6?'取回碼至少要 6 碼':'取回碼要同時有英文和數字';continue}
+      want=c;toast('正在存到雲端…');
+      try{await doCloudSave(asNew||!has,want);return}catch(e){if(e.taken){err=e.message;continue}modal('無法存到雲端',`<p>${esc(e.message)}</p>`,[{label:'好',value:'ok',primary:true}]);return}
+    }
+  }
   toast('正在存到雲端…');
-  try{const r=await cloudSave(v==='new');
-    const act=await modal(v==='new'||!has?'已存到雲端':'已更新雲端存檔',cloudCodeHTML(r.code,r.expires),[{label:'複製取回碼',value:'copy'},{label:'好',value:'ok',primary:true}]);
-    if(act==='copy'){try{await navigator.clipboard.writeText(r.code);toast('已複製取回碼 '+r.code)}catch(e){toast('取回碼：'+r.code)}}
-  }catch(e){modal('無法存到雲端',`<p>${esc(e.message)}</p>`,[{label:'好',value:'ok',primary:true}])}
+  try{await doCloudSave(false,'')}catch(e){modal('無法存到雲端',`<p>${esc(e.message)}</p>`,[{label:'好',value:'ok',primary:true}])}
+}
+async function doCloudSave(isNew,want){
+  const r=await cloudSave(isNew,want);
+  const act=await modal(isNew?'已存到雲端':'已更新雲端存檔',cloudCodeHTML(r.code,r.expires),[{label:'複製取回碼',value:'copy'},{label:'好',value:'ok',primary:true}]);
+  if(act==='copy'){try{await navigator.clipboard.writeText(r.code);toast('已複製取回碼 '+r.code)}catch(e){toast('取回碼：'+r.code)}}
 }
 async function openCloudLoad(pre){
   window.__cloudIn=pre||'';
-  const v=await modal('輸入取回碼',`<p>輸入存雲端時拿到的 6 碼取回碼：</p><input class="cloud-in" id="cloudIn" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(pre||'')}" placeholder="例如 K7Q2F9">${S.qs.some(q=>q.text.trim()||q.options.some(Boolean))?'<p class="cloud-note">叫出後會取代這個瀏覽器裡目前的題目，建議先下載 Excel 留底。</p>':''}`,
+  const v=await modal('輸入取回碼',`<p>輸入存雲端時設定的取回碼：</p><input class="cloud-in" id="cloudIn" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(pre||'')}" placeholder="例如 K7Q2F9">${S.qs.some(q=>q.text.trim()||q.options.some(Boolean))?'<p class="cloud-note">叫出後會取代這個瀏覽器裡目前的題目，建議先下載 Excel 留底。</p>':''}`,
     [{label:'取消',value:''},{label:'叫出題目',value:'go',primary:true}]);
   // modal 關掉前先把輸入值記下
   if(!v)return;
   const code=(window.__cloudIn||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
-  if(code.length!==6){toast('取回碼是 6 個英文或數字');return openCloudLoad(code)}
+  if(code.length<6){toast('取回碼至少 6 碼');return openCloudLoad(code)}
   toast('正在從雲端讀取…');
   try{const d=await cloudLoad(code);setView('edit');toast(`已叫出 ${S.qs.length} 題（${d.saved?fmtDate(d.saved)+' 儲存':''}）`)}
   catch(e){await modal('叫不出題目',`<p>${esc(e.message)}</p>`,[{label:'好',value:'ok',primary:true}]);}
@@ -4629,7 +4657,7 @@ syncPh();addEventListener('resize',syncPh);
   setView(S.view,true);
   if(had){toast(`已載入上次的編輯進度（${S.qs.length} 題）`,3200);$('#saveChip').textContent='✓ 已載入此瀏覽器的草稿';$('#saveChip').classList.add('ok')}
   // 網址帶取回碼（?code=K7Q2F9）→ 直接問要不要叫出
-  try{const c=new URLSearchParams(location.search).get('code');if(c&&cloudOn())setTimeout(()=>openCloudLoad(c.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6)),400)}catch(e){}
+  try{const c=new URLSearchParams(location.search).get('code');if(c&&cloudOn())setTimeout(()=>openCloudLoad(c.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,20)),400)}catch(e){}
 })();
 
 </script>

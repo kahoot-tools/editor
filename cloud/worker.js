@@ -1,6 +1,7 @@
 // Kahoot 題目製作編輯器：雲端草稿（Cloudflare Workers + KV）
 // 綁定：KV namespace，變數名稱 DRAFTS
-// POST /d        新存一份 → {code, expires}
+// POST /d        新存一份，系統產生取回碼 → {code, expires}
+// POST /d?code=X 新存一份，使用者自訂取回碼（6～20 碼，要有英文和數字；已被用走回 409）
 // GET  /d/CODE   用取回碼讀取
 // PUT  /d/CODE   覆蓋同一個取回碼的草稿（期限重新算 30 天）
 const ALPH = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';   // 去掉容易看錯的 I L O 0 1
@@ -13,7 +14,8 @@ const CORS = {
   'Access-Control-Max-Age': '86400',
 };
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...CORS, 'Content-Type': 'application/json; charset=utf-8' } });
-const gen = () => { const b = new Uint8Array(6); crypto.getRandomValues(b); return [...b].map(x => ALPH[x % ALPH.length]).join(''); };
+const CODE_OK = c => /^(?=.*[A-Z])(?=.*[0-9])[A-Z0-9]{6,20}$/.test(c);
+const gen = () => { for (;;) { const b = new Uint8Array(6); crypto.getRandomValues(b); const c = [...b].map(x => ALPH[x % ALPH.length]).join(''); if (CODE_OK(c)) return c; } };
 const fails = new Map();   // 同一個 IP 猜錯太多次先擋 10 分鐘
 
 async function readBody(req) {
@@ -30,14 +32,17 @@ export default {
     if (url.pathname === '/' ) return json({ ok: true, service: 'kahoot-save' });
 
     if (url.pathname === '/d' && req.method === 'POST') {
+      const want = (url.searchParams.get('code') || '').toUpperCase();
+      if (want && !CODE_OK(want)) return json({ error: 'bad_code' }, 400);
       const b = await readBody(req); if (b.err) return b.err;
-      let code = gen();
-      for (let i = 0; i < 5 && await env.DRAFTS.get(code); i++) code = gen();
+      let code;
+      if (want) { if (await env.DRAFTS.get(want)) return json({ error: 'taken' }, 409); code = want; }
+      else { code = gen(); for (let i = 0; i < 5 && await env.DRAFTS.get(code); i++) code = gen(); }
       await env.DRAFTS.put(code, b.t, { expirationTtl: TTL });
       return json({ code, expires: Date.now() + TTL * 1000 });
     }
 
-    const m = url.pathname.match(/^\/d\/([A-Za-z0-9]{6})$/);
+    const m = url.pathname.match(/^\/d\/([A-Za-z0-9]{6,20})$/);
     if (m) {
       const code = m[1].toUpperCase();
       const ip = req.headers.get('CF-Connecting-IP') || '';
