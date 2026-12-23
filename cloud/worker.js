@@ -9,7 +9,7 @@
 // PUT    /d/CODE     覆蓋同一個取回碼的草稿（期限重新算 30 天）
 // DELETE /d/CODE     刪除這份雲端資料（含分段）
 // 管理頁用（要帶 Authorization: Bearer ADMIN_KEY）：
-// GET    /admin/list          列出所有存檔（取回碼、標題、LINE 名稱、題數、大小、時間）
+// GET    /admin/list          列出所有存檔（取回碼、標題、LINE 名稱、題數、大小、時間）；?txt=1 連題目文字一起給（搜尋用）
 // POST   /admin/delete        刪除多筆 {codes:[...]}
 const ALPH = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';   // 去掉容易看錯的 I L O 0 1
 const TTL = 30 * 86400;                            // 最後一次儲存後 30 天自動刪除
@@ -34,7 +34,16 @@ function infoOf(req, size) {
   return { t: Date.now(), s: size, title: cut(o.title, 120), name: cut(o.name, 40), n: +o.n || 0 };
 }
 // 存：小的直接存；大的切成 CODE#0、CODE#1…，CODE 本身只放「@@CHUNKS:n」
+// 搜尋用的題目文字：客戶端放在內容最前面 {"idx":"…",…}，另外存成 CODE~t（只有文字，很小）
+function takeIdx(t) {
+  if (!t.startsWith('{"idx":"')) return '';
+  let i = 8, esc = false;
+  for (; i < t.length && i < 300000; i++) { const c = t[i]; if (esc) esc = false; else if (c === '\\') esc = true; else if (c === '"') break; }
+  try { return JSON.parse(t.slice(7, i + 1)).slice(0, 30000); } catch (e) { return ''; }
+}
 async function store(env, code, text, meta) {
+  const idx = takeIdx(text);
+  if (idx) await env.DRAFTS.put(code + '~t', idx, { expirationTtl: TTL }); else await env.DRAFTS.delete(code + '~t');
   const old = await env.DRAFTS.get(code);
   const n = text.length <= CHUNK ? 0 : Math.ceil(text.length / CHUNK);
   for (let i = 0; i < n; i++) await env.DRAFTS.put(code + '#' + i, text.slice(i * CHUNK, (i + 1) * CHUNK), { expirationTtl: TTL });
@@ -54,6 +63,7 @@ async function remove(env, code) {
   if (v == null) return false;
   if (v.startsWith('@@CHUNKS:')) for (let i = 0; i < +v.slice(9); i++) await env.DRAFTS.delete(code + '#' + i);
   await env.DRAFTS.delete(code);
+  await env.DRAFTS.delete(code + '~t');
   return true;
 }
 async function readBody(req) {
@@ -87,10 +97,11 @@ export default {
         const out = []; let cursor;
         do {
           const r = await env.DRAFTS.list({ cursor, limit: 1000 });
-          for (const k of r.keys) if (!k.name.includes('#')) out.push({ code: k.name, exp: k.expiration ? k.expiration * 1000 : 0, ...(k.metadata || {}) });
+          for (const k of r.keys) if (!/[#~]/.test(k.name)) out.push({ code: k.name, exp: k.expiration ? k.expiration * 1000 : 0, ...(k.metadata || {}) });
           cursor = r.list_complete ? null : r.cursor;
         } while (cursor);
         out.sort((a, b) => (b.t || 0) - (a.t || 0));
+        if (url.searchParams.get('txt')) await Promise.all(out.map(async x => { x.txt = (await env.DRAFTS.get(x.code + '~t')) || ''; }));
         return json({ items: out });
       }
       if (url.pathname === '/admin/delete' && req.method === 'POST') {

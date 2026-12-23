@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>雲端儲存管理</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23fbf5ec'/%3E%3Crect x='10' y='10' width='20' height='20' rx='4' fill='%23E21B3C'/%3E%3Crect x='34' y='10' width='20' height='20' rx='4' fill='%231368CE'/%3E%3Crect x='10' y='34' width='20' height='20' rx='4' fill='%23D89E00'/%3E%3Crect x='34' y='34' width='20' height='20' rx='4' fill='%2326890C'/%3E%3C/svg%3E">
 <style>
 :root{--accent:#5a2b85;--accent-soft:#efe6f7;--ink:#2a2233;--muted:#7a7186;--line:#e4dceb;--bg:#f5f3f8;--red:#c0262d;--green:#26890c}
 *{box-sizing:border-box}
@@ -12,7 +13,8 @@ body{margin:0;font-family:"Noto Sans TC",system-ui,-apple-system,"Segoe UI",sans
 .wrap{max-width:1100px;margin:0 auto;padding:0 16px}
 .bar{position:sticky;top:0;z-index:20;background:var(--bg);padding:14px 0 10px}
 .bar-in{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-h1{font-size:19px;margin:0 8px 0 0;color:var(--accent);white-space:nowrap}
+h1{font-size:19px;margin:0 8px 0 0;color:var(--accent);white-space:nowrap;display:flex;align-items:center;gap:8px}
+.mini{display:grid;grid-template-columns:repeat(2,8px);gap:2px;flex:none}.mini i{width:8px;height:8px;border-radius:2px}
 input[type=text],input[type=password]{font:inherit;font-size:14px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;min-width:0}
 #q{flex:1 1 200px}
 button{font:inherit;font-size:14px;font-weight:700;border-radius:10px;border:1.5px solid var(--line);background:#fff;color:var(--ink);padding:7px 12px;cursor:pointer;white-space:nowrap}
@@ -31,11 +33,13 @@ td.t{white-space:nowrap;color:var(--muted);font-size:13px}
 td.act{white-space:nowrap;text-align:right}
 td.act button{padding:5px 9px;font-size:13px}
 .title{font-weight:700}
+.snip{font-size:12.5px;color:var(--ink);background:#fff8dc;border-radius:6px;padding:3px 6px;margin-top:4px;display:inline-block}
+.snip mark{background:#ffd84d;color:inherit;border-radius:3px;padding:0 1px}
 .empty{padding:40px;text-align:center;color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:14px}
 .login{max-width:420px;margin:12vh auto 0;background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px}
 .login h1{margin-bottom:6px}
 .login p{color:var(--muted);font-size:14px;line-height:1.6}
-.login input{width:100%;margin:6px 0 10px}
+.login input[type=password]{width:100%;margin:6px 0 10px}
 .login label{font-size:13px;color:var(--muted);display:flex;gap:6px;align-items:center;margin-bottom:12px}
 .err{color:var(--red);font-size:13.5px;font-weight:700;min-height:1.2em}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2a2233;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
@@ -54,7 +58,7 @@ td.act button{padding:5px 9px;font-size:13px}
 </head>
 <body>
 <div id="login" class="login" hidden>
-  <h1>☁ 雲端儲存管理</h1>
+  <h1><span class="mini" aria-hidden="true"><i style="background:#E21B3C"></i><i style="background:#1368CE"></i><i style="background:#D89E00"></i><i style="background:#26890C"></i></span>雲端儲存管理</h1>
   <p>Kahoot 題目製作編輯器的雲端存檔管理頁。請輸入管理密碼（Cloudflare Worker 裡設定的 ADMIN_KEY）。</p>
   <input type="password" id="key" placeholder="管理密碼" autocomplete="current-password">
   <label><input type="checkbox" id="remember" checked> 在這台裝置記住密碼</label>
@@ -63,8 +67,8 @@ td.act button{padding:5px 9px;font-size:13px}
 </div>
 <div id="app" hidden>
   <div class="bar"><div class="wrap"><div class="bar-in">
-    <h1>☁ 雲端儲存管理</h1>
-    <input type="text" id="q" placeholder="搜尋取回碼、遊戲標題、LINE 名稱">
+    <h1><span class="mini" aria-hidden="true"><i style="background:#E21B3C"></i><i style="background:#1368CE"></i><i style="background:#D89E00"></i><i style="background:#26890C"></i></span>雲端儲存管理</h1>
+    <input type="text" id="q" placeholder="搜尋取回碼、標題、LINE 名稱，或題目內容（新人名字、某一題題目…）">
     <button id="reload">⟳ 重新整理</button>
     <button class="del" id="delSel" disabled>🗑 刪除選取</button>
     <button id="logout" title="登出並清除這台裝置記住的密碼">登出</button>
@@ -95,12 +99,18 @@ async function api(path,opt={}){
 }
 async function load(){
   $('#sum').textContent='讀取中…';
-  try{const d=await api('/admin/list');items=d.items||[];sel=new Set([...sel].filter(c=>items.some(x=>x.code===c)));render()}
+  try{const d=await api('/admin/list?txt=1');items=d.items||[];sel=new Set([...sel].filter(c=>items.some(x=>x.code===c)));render()}
   catch(e){if(e.auth){logout(e.message);return}$('#sum').textContent=e.message}
 }
+const hit=(x,q)=>!q||[x.code,x.title,x.name,x.txt].some(v=>String(v||'').toLowerCase().includes(q));
+// 搜尋到題目內容時，顯示含關鍵字的那一行
+function snip(x,q){if(!q||!x.txt||[x.code,x.title,x.name].some(v=>String(v||'').toLowerCase().includes(q)))return '';
+  const line=x.txt.split('\n').find(l=>l.toLowerCase().includes(q))||'';const i=line.toLowerCase().indexOf(q);if(i<0)return '';
+  const a=Math.max(0,i-24),b=Math.min(line.length,i+q.length+40);
+  return `<div class="snip">${a>0?'…':''}${esc(line.slice(a,i))}<mark>${esc(line.slice(i,i+q.length))}</mark>${esc(line.slice(i+q.length,b))}${b<line.length?'…':''}</div>`}
 function render(){
   const q=$('#q').value.trim().toLowerCase();
-  const list=items.filter(x=>!q||[x.code,x.title,x.name].some(v=>String(v||'').toLowerCase().includes(q)));
+  const list=items.filter(x=>hit(x,q));
   const total=items.reduce((a,x)=>a+(x.s||0),0);
   $('#sum').textContent=`共 ${items.length} 份，合計約 ${size(total)}${q?`；搜尋到 ${list.length} 份`:''}。最後一次儲存後 30 天會自動刪除。`;
   $('#delSel').disabled=!sel.size;$('#delSel').textContent=sel.size?`🗑 刪除選取（${sel.size}）`:'🗑 刪除選取';
@@ -109,7 +119,7 @@ function render(){
   $('#list').innerHTML=`<table><thead><tr><th><input type="checkbox" id="ckAll" ${all?'checked':''} aria-label="全選"></th><th>取回碼</th><th>遊戲標題／LINE 名稱</th><th class="num">題數</th><th class="num">大小</th><th>最後儲存</th><th>自動刪除</th><th></th></tr></thead><tbody>${
     list.map(x=>`<tr><td class="ck"><input type="checkbox" data-ck="${esc(x.code)}" ${sel.has(x.code)?'checked':''} aria-label="選取 ${esc(x.code)}"></td>
       <td class="code">${esc(x.code)}</td>
-      <td class="info"><div class="title">${esc(x.title||'（沒有標題）')}</div>${x.name?`<div style="font-size:12.5px;color:var(--muted)">LINE：${esc(x.name)}</div>`:''}</td>
+      <td class="info"><div class="title">${esc(x.title||'（沒有標題）')}</div>${x.name?`<div style="font-size:12.5px;color:var(--muted)">LINE：${esc(x.name)}</div>`:''}${snip(x,q)}</td>
       <td class="num" data-l="題數">${x.n||'—'}</td><td class="num" data-l="大小">${size(x.s)}</td>
       <td class="t" data-l="最後儲存">${fmt(x.t)}</td><td class="t" data-l="自動刪除">${fmt(x.exp)}</td>
       <td class="act"><button data-copy="${esc(x.code)}">複製</button> <button data-open="${esc(x.code)}">開啟</button> <button class="del" data-del="${esc(x.code)}">刪除</button></td></tr>`).join('')}</tbody></table>`;
@@ -124,7 +134,7 @@ function logout(msg){KEY='';store.set('');$('#app').hidden=true;$('#login').hidd
 async function login(){
   const k=$('#key').value.trim();if(!k){$('#lerr').textContent='請輸入管理密碼';return}
   KEY=k;$('#go').disabled=true;$('#lerr').textContent='';
-  try{const d=await api('/admin/list');items=d.items||[];if($('#remember').checked)store.set(k);$('#login').hidden=true;$('#app').hidden=false;render()}
+  try{const d=await api('/admin/list?txt=1');items=d.items||[];if($('#remember').checked)store.set(k);$('#login').hidden=true;$('#app').hidden=false;render()}
   catch(e){$('#lerr').textContent=e.message;KEY=''}
   $('#go').disabled=false;
 }
@@ -139,11 +149,11 @@ $('#list').addEventListener('click',e=>{
 });
 $('#list').addEventListener('change',e=>{
   const c=e.target;
-  if(c.id==='ckAll'){const q=$('#q').value.trim().toLowerCase();items.filter(x=>!q||[x.code,x.title,x.name].some(v=>String(v||'').toLowerCase().includes(q))).forEach(x=>c.checked?sel.add(x.code):sel.delete(x.code));render()}
+  if(c.id==='ckAll'){const q=$('#q').value.trim().toLowerCase();items.filter(x=>hit(x,q)).forEach(x=>c.checked?sel.add(x.code):sel.delete(x.code));render()}
   else if(c.dataset.ck){c.checked?sel.add(c.dataset.ck):sel.delete(c.dataset.ck);render()}
 });
 (async()=>{KEY=store.get();if(!KEY){$('#login').hidden=false;$('#key').focus();return}
-  try{const d=await api('/admin/list');items=d.items||[];$('#app').hidden=false;render()}catch(e){logout(e.auth?'':e.message)}})();
+  try{const d=await api('/admin/list?txt=1');items=d.items||[];$('#app').hidden=false;render()}catch(e){logout(e.auth?'':e.message)}})();
 </script>
 </body>
 </html>

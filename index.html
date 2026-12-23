@@ -1273,7 +1273,7 @@ body,button,input,select,textarea,.timepill,.timepill select{font-family:"Noto S
     </div>
   </div>
   <p class="disclaimer">此題目製作編輯器供尚未取得帳號權限之使用者方便製作題目和轉檔，與 Kahoot 官方網站上的編輯畫面和功能無法完全相同，若已有註冊帳號或收到帳號，請直接於 Kahoot 後台編輯。預覽畫面僅供參考，實際遊戲畫面請從帳號內查看。</p>
-  <div class="copyright">skyeva / 羿璇（小天）製作　© 2026 skyeva. All rights reserved.<span class="ver">　版本 v2026.12.23j</span></div>
+  <div class="copyright">skyeva / 羿璇（小天）製作　© 2026 skyeva. All rights reserved.<span class="ver">　版本 v2026.12.23k</span></div>
 </footer>
 
 <div class="fbbg" id="fbbg"><div class="fb-panel" role="dialog" aria-modal="true" aria-label="意見反饋">
@@ -3727,7 +3727,9 @@ async function cloudReq(method,path,body){
 }
 async function cloudSave(asNew,want){
   const snap=snapshot();delete snap.cloud;
-  const body=JSON.stringify({kind:'kahoot-editor-draft',v:1,saved:Date.now(),data:await packBlobs(snap)});
+  // 搜尋用文字（管理頁可以用新人名字、某一題題目找到這份存檔）：標題、LINE 名稱、題組、每題題目和選項，不含圖片
+  const idx=[S.title,S.name,...(S.groups||[]).map(g=>g.name+' '+(g.title||'')),...S.qs.map(q=>[q.text,...(q.options||[]),q.note||''].join(' '))].map(x=>String(x||'').replace(/\s+/g,' ').trim()).filter(Boolean).join('\n').slice(0,20000);
+  const body='{"idx":'+JSON.stringify(idx)+','+JSON.stringify({kind:'kahoot-editor-draft',v:1,saved:Date.now(),data:await packBlobs(snap)}).slice(1);
   if(body.length>90*1024*1024)throw new Error('題目圖片太多太大（超過 90MB），雲端存不下，請先刪掉或換小一點的圖片');
   const res=S.cloud&&S.cloud.code&&!asNew?await cloudReq('PUT','/d/'+S.cloud.code,body):await cloudReq('POST','/d'+(want?'?code='+encodeURIComponent(want):''),body);
   S.cloud={code:res.code,expires:res.expires,saved:Date.now()};save(true);return res;
