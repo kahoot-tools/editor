@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>雲端儲存管理</title>
+<style>
+:root{--accent:#5a2b85;--accent-soft:#efe6f7;--ink:#2a2233;--muted:#7a7186;--line:#e4dceb;--bg:#f5f3f8;--red:#c0262d;--green:#26890c}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans TC",system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+.bar{position:sticky;top:0;z-index:20;background:var(--bg);padding:14px 0 10px}
+.bar-in{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+h1{font-size:19px;margin:0 8px 0 0;color:var(--accent);white-space:nowrap}
+input[type=text],input[type=password]{font:inherit;font-size:14px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;min-width:0}
+#q{flex:1 1 200px}
+button{font:inherit;font-size:14px;font-weight:700;border-radius:10px;border:1.5px solid var(--line);background:#fff;color:var(--ink);padding:7px 12px;cursor:pointer;white-space:nowrap}
+button:hover{border-color:var(--accent)}
+button.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+button.del{background:var(--red);border-color:var(--red);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+.sum{font-size:13px;color:var(--muted);margin:2px 2px 8px}
+table{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:14px}
+th,td{padding:10px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+th{background:#faf7fc;font-size:12.5px;color:var(--muted);font-weight:700;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.code{font:800 15px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;color:var(--accent);white-space:nowrap}
+td.num,th.num{text-align:right;white-space:nowrap}
+td.t{white-space:nowrap;color:var(--muted);font-size:13px}
+td.act{white-space:nowrap;text-align:right}
+td.act button{padding:5px 9px;font-size:13px}
+.title{font-weight:700}
+.empty{padding:40px;text-align:center;color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:14px}
+.login{max-width:420px;margin:12vh auto 0;background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px}
+.login h1{margin-bottom:6px}
+.login p{color:var(--muted);font-size:14px;line-height:1.6}
+.login input{width:100%;margin:6px 0 10px}
+.login label{font-size:13px;color:var(--muted);display:flex;gap:6px;align-items:center;margin-bottom:12px}
+.err{color:var(--red);font-size:13.5px;font-weight:700;min-height:1.2em}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2a2233;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
+.toast.show{opacity:1}
+@media (max-width:760px){
+  table,thead,tbody,tr,td{display:block}thead{display:none}
+  table{background:none;border:0}
+  tr{background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:10px;padding:8px 10px;display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;align-items:center}
+  td{border:0;padding:3px 0}
+  td.ck{grid-row:1/3}td.code{grid-column:2}td.act{grid-column:3;grid-row:1/3}
+  td.act{display:flex;flex-direction:column;gap:4px}td.act button{width:58px}
+  td.info{grid-column:2}td.num,td.t{grid-column:2;text-align:left;display:inline}
+  td[data-l]::before{content:attr(data-l)'：';color:var(--muted);font-size:12px}
+}
+</style>
+</head>
+<body>
+<div id="login" class="login" hidden>
+  <h1>☁ 雲端儲存管理</h1>
+  <p>Kahoot 題目製作編輯器的雲端存檔管理頁。請輸入管理密碼（Cloudflare Worker 裡設定的 ADMIN_KEY）。</p>
+  <input type="password" id="key" placeholder="管理密碼" autocomplete="current-password">
+  <label><input type="checkbox" id="remember" checked> 在這台裝置記住密碼</label>
+  <div class="err" id="lerr"></div>
+  <button class="pri" id="go" style="width:100%">進入</button>
+</div>
+<div id="app" hidden>
+  <div class="bar"><div class="wrap"><div class="bar-in">
+    <h1>☁ 雲端儲存管理</h1>
+    <input type="text" id="q" placeholder="搜尋取回碼、遊戲標題、LINE 名稱">
+    <button id="reload">⟳ 重新整理</button>
+    <button class="del" id="delSel" disabled>🗑 刪除選取</button>
+    <button id="logout" title="登出並清除這台裝置記住的密碼">登出</button>
+  </div></div></div>
+  <div class="wrap">
+    <div class="sum" id="sum"></div>
+    <div id="list"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const API='https://fragrant-snow-kahoot-save6070.skycommon2.workers.dev';
+const EDITOR='https://kahoot-tools.github.io/editor/';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let KEY='',items=[],sel=new Set();
+const store={get(){try{return localStorage.getItem('kqeAdminKey')||''}catch(e){return ''}},set(v){try{v?localStorage.setItem('kqeAdminKey',v):localStorage.removeItem('kqeAdminKey')}catch(e){}}};
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),2200)}
+const fmt=t=>{if(!t)return '—';const d=new Date(t);const p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}/${p(d.getMonth()+1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`};
+const size=b=>!b?'—':b>1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB';
+async function api(path,opt={}){
+  const r=await fetch(API+path,{...opt,headers:{...(opt.headers||{}),'Authorization':'Bearer '+KEY},cache:'no-store'});
+  if(r.status===401)throw Object.assign(new Error('密碼不正確'),{auth:true});
+  if(r.status===429)throw new Error('密碼錯誤太多次，請 30 分鐘後再試');
+  if(r.status===503)throw new Error('Worker 還沒有設定 ADMIN_KEY');
+  if(!r.ok)throw new Error('雲端回應錯誤（'+r.status+'）');
+  return r.json();
+}
+async function load(){
+  $('#sum').textContent='讀取中…';
+  try{const d=await api('/admin/list');items=d.items||[];sel=new Set([...sel].filter(c=>items.some(x=>x.code===c)));render()}
+  catch(e){if(e.auth){logout(e.message);return}$('#sum').textContent=e.message}
+}
+function render(){
+  const q=$('#q').value.trim().toLowerCase();
+  const list=items.filter(x=>!q||[x.code,x.title,x.name].some(v=>String(v||'').toLowerCase().includes(q)));
+  const total=items.reduce((a,x)=>a+(x.s||0),0);
+  $('#sum').textContent=`共 ${items.length} 份，合計約 ${size(total)}${q?`；搜尋到 ${list.length} 份`:''}。最後一次儲存後 30 天會自動刪除。`;
+  $('#delSel').disabled=!sel.size;$('#delSel').textContent=sel.size?`🗑 刪除選取（${sel.size}）`:'🗑 刪除選取';
+  if(!list.length){$('#list').innerHTML=`<div class="empty">${items.length?'沒有符合的存檔':'目前沒有任何雲端存檔'}</div>`;return}
+  const all=list.every(x=>sel.has(x.code));
+  $('#list').innerHTML=`<table><thead><tr><th><input type="checkbox" id="ckAll" ${all?'checked':''} aria-label="全選"></th><th>取回碼</th><th>遊戲標題／LINE 名稱</th><th class="num">題數</th><th class="num">大小</th><th>最後儲存</th><th>自動刪除</th><th></th></tr></thead><tbody>${
+    list.map(x=>`<tr><td class="ck"><input type="checkbox" data-ck="${esc(x.code)}" ${sel.has(x.code)?'checked':''} aria-label="選取 ${esc(x.code)}"></td>
+      <td class="code">${esc(x.code)}</td>
+      <td class="info"><div class="title">${esc(x.title||'（沒有標題）')}</div>${x.name?`<div style="font-size:12.5px;color:var(--muted)">LINE：${esc(x.name)}</div>`:''}</td>
+      <td class="num" data-l="題數">${x.n||'—'}</td><td class="num" data-l="大小">${size(x.s)}</td>
+      <td class="t" data-l="最後儲存">${fmt(x.t)}</td><td class="t" data-l="自動刪除">${fmt(x.exp)}</td>
+      <td class="act"><button data-copy="${esc(x.code)}">複製</button> <button data-open="${esc(x.code)}">開啟</button> <button class="del" data-del="${esc(x.code)}">刪除</button></td></tr>`).join('')}</tbody></table>`;
+}
+async function del(codes){
+  if(!codes.length)return;
+  if(!confirm(`確定刪除 ${codes.length} 份雲端存檔？\n${codes.slice(0,10).join('、')}${codes.length>10?'…':''}\n\n刪除後客戶就無法再用這些取回碼叫出題目，無法復原。`))return;
+  try{const r=await api('/admin/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({codes})});codes.forEach(c=>sel.delete(c));toast(`已刪除 ${r.deleted} 份`);load()}
+  catch(e){alert(e.message)}
+}
+function logout(msg){KEY='';store.set('');$('#app').hidden=true;$('#login').hidden=false;$('#lerr').textContent=msg||'';$('#key').value='';$('#key').focus()}
+async function login(){
+  const k=$('#key').value.trim();if(!k){$('#lerr').textContent='請輸入管理密碼';return}
+  KEY=k;$('#go').disabled=true;$('#lerr').textContent='';
+  try{const d=await api('/admin/list');items=d.items||[];if($('#remember').checked)store.set(k);$('#login').hidden=true;$('#app').hidden=false;render()}
+  catch(e){$('#lerr').textContent=e.message;KEY=''}
+  $('#go').disabled=false;
+}
+$('#go').onclick=login;$('#key').onkeydown=e=>{if(e.key==='Enter')login()};
+$('#reload').onclick=load;$('#q').oninput=render;$('#logout').onclick=()=>logout('已登出');
+$('#delSel').onclick=()=>del([...sel]);
+$('#list').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.copy){navigator.clipboard.writeText(b.dataset.copy).then(()=>toast('已複製 '+b.dataset.copy),()=>prompt('取回碼',b.dataset.copy))}
+  else if(b.dataset.open)window.open(EDITOR+'?code='+encodeURIComponent(b.dataset.open),'_blank','noopener');
+  else if(b.dataset.del)del([b.dataset.del]);
+});
+$('#list').addEventListener('change',e=>{
+  const c=e.target;
+  if(c.id==='ckAll'){const q=$('#q').value.trim().toLowerCase();items.filter(x=>!q||[x.code,x.title,x.name].some(v=>String(v||'').toLowerCase().includes(q))).forEach(x=>c.checked?sel.add(x.code):sel.delete(x.code));render()}
+  else if(c.dataset.ck){c.checked?sel.add(c.dataset.ck):sel.delete(c.dataset.ck);render()}
+});
+(async()=>{KEY=store.get();if(!KEY){$('#login').hidden=false;$('#key').focus();return}
+  try{const d=await api('/admin/list');items=d.items||[];$('#app').hidden=false;render()}catch(e){logout(e.auth?'':e.message)}})();
+</script>
+</body>
+</html>

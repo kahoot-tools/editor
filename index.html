@@ -63,6 +63,8 @@ input[type=checkbox]:checked{background:var(--accent) url("data:image/svg+xml,%3
 .cloud-code{font:800 34px/1.1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.18em;color:var(--accent);background:var(--accent-soft);border-radius:12px;padding:12px 10px;text-align:center;margin:10px 0 8px;user-select:all}
 .cloud-in{width:100%;font:800 26px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.25em;text-transform:uppercase;text-align:center;padding:10px;border:2px solid var(--line);border-radius:12px;margin:8px 0}
 .cloud-note{font-size:13px;color:var(--muted);line-height:1.6}
+.btn-del{color:#c0262d!important;margin-right:auto}
+.btn-red{background:#c0262d;color:#fff;border-color:#c0262d}
 .cloud-err{color:#c0262d;font-weight:700;font-size:13.5px;margin:0 0 6px}
 .cloud-in{font-size:22px!important;letter-spacing:.12em!important}
 .savechip.ok{color:var(--good)}
@@ -1271,7 +1273,7 @@ body,button,input,select,textarea,.timepill,.timepill select{font-family:"Noto S
     </div>
   </div>
   <p class="disclaimer">此題目製作編輯器供尚未取得帳號權限之使用者方便製作題目和轉檔，與 Kahoot 官方網站上的編輯畫面和功能無法完全相同，若已有註冊帳號或收到帳號，請直接於 Kahoot 後台編輯。預覽畫面僅供參考，實際遊戲畫面請從帳號內查看。</p>
-  <div class="copyright">skyeva / 羿璇（小天）製作　© 2026 skyeva. All rights reserved.<span class="ver">　版本 v2026.12.23i</span></div>
+  <div class="copyright">skyeva / 羿璇（小天）製作　© 2026 skyeva. All rights reserved.<span class="ver">　版本 v2026.12.23j</span></div>
 </footer>
 
 <div class="fbbg" id="fbbg"><div class="fb-panel" role="dialog" aria-modal="true" aria-label="意見反饋">
@@ -3711,7 +3713,9 @@ async function packBlobs(o){if(o instanceof Blob)return {__blob:await blobToData
   if(o&&typeof o==='object'){const r={};for(const k of Object.keys(o)){if(k==='url')continue;r[k]=await packBlobs(o[k])}return r}return o}
 function unpackBlobs(o){if(Array.isArray(o))return o.map(unpackBlobs);if(o&&typeof o==='object'){if(typeof o.__blob==='string')return dataToBlob(o.__blob);const r={};for(const k of Object.keys(o))r[k]=unpackBlobs(o[k]);return r}return o}
 async function cloudReq(method,path,body){
-  let r;try{r=await fetch(CLOUD_API.replace(/\/$/,'')+path,{method,headers:body?{'Content-Type':'application/json'}:{},body,cache:'no-store'})}
+  // 給管理頁看的摘要：遊戲標題、LINE 名稱、題數（不含題目內容）
+  const info=encodeURIComponent(JSON.stringify({title:(S.title||'').trim()||(multiGroup()?S.groups.map(g=>g.name).join('／'):''),name:(S.name||'').trim(),n:S.qs.length}));
+  let r;try{r=await fetch(CLOUD_API.replace(/\/$/,'')+path,{method,headers:body?{'Content-Type':'application/json','X-Draft-Info':info}:{},body,cache:'no-store'})}
   catch(e){throw new Error('連不上雲端，請確認網路後再試一次')}
   if(r.status===404)throw new Error('找不到這個取回碼，可能打錯了，或已經超過 30 天被刪除');
   if(r.status===413)throw new Error('題目圖片太多太大（超過 90MB），雲端存不下，請先刪掉或換小一點的圖片');
@@ -3754,8 +3758,10 @@ async function openCloudSave(){
   let asNew=false;
   if(has){
     const v=await modal('雲端儲存',`<p>這份題目已經存過雲端，取回碼：</p>${cloudCodeHTML(S.cloud.code,S.cloud.expires)}<p class="cloud-note" style="margin-top:8px">按「更新雲端儲存」會用目前的內容覆蓋，取回碼不變。</p>`,
-      [{label:'取消',value:''},{label:'另存一個新取回碼',value:'new'},{label:'更新雲端儲存',value:'upd',primary:true}]);
-    if(!v)return;asNew=v==='new';
+      [{label:'🗑 刪除雲端資料',value:'del',cls:'btn-ghost btn-del'},{label:'取消',value:''},{label:'另存新取回碼',value:'new'},{label:'更新雲端儲存',value:'upd',primary:true}]);
+    if(!v)return;
+    if(v==='del'){await openCloudDelete();return}
+    asNew=v==='new';
   }
   let want='',err='';
   if(!has||asNew){
@@ -3777,6 +3783,16 @@ async function openCloudSave(){
 let clStT;
 function cloudState(st){const e=$('#cloudSt');if(!e)return;clearTimeout(clStT);e.className='cl-st'+(st?' '+st:'');e.hidden=!st;e.textContent=st==='ok'?'✓':'';
   e.title=st==='busy'?'正在儲存到雲端…':st==='ok'?'已存到雲端':'';$('#cloudBtn').disabled=st==='busy';if(st==='ok')clStT=setTimeout(()=>cloudState(''),4000)}
+// 刪除雲端資料：用完就刪（個資考量），這個瀏覽器裡的題目不受影響
+async function openCloudDelete(){
+  const code=S.cloud&&S.cloud.code;if(!code)return;
+  const v=await modal('刪除雲端資料？',`<p>會刪除取回碼 <b>${esc(code)}</b> 存在雲端的題目和圖片，刪除後任何人都無法再用這組取回碼叫出題目。</p><p class="cloud-note">這個瀏覽器裡目前的題目不會被刪掉，還是可以繼續編輯或下載。</p><p class="cloud-err">刪除後無法復原。</p>`,
+    [{label:'取消',value:''},{label:'確定刪除',value:'del',cls:'btn-red'}]);
+  if(v!=='del')return;
+  cloudState('busy');
+  try{await cloudReq('DELETE','/d/'+code)}catch(e){cloudState('');if(!/找不到/.test(e.message)){modal('無法刪除',`<p>${esc(e.message)}</p>`,[{label:'好',value:'ok',primary:true}]);return}}
+  cloudState('');S.cloud=null;save(true);toast('已刪除雲端資料（取回碼 '+code+'）');
+}
 async function doCloudSave(isNew,want){
   cloudState('busy');
   let r;try{r=await cloudSave(isNew,want)}catch(e){cloudState('');throw e}
