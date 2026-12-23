@@ -59,6 +59,13 @@ input[type=checkbox]:checked{background:var(--accent) url("data:image/svg+xml,%3
 .kmini{font-family:Montserrat,sans-serif;font-weight:900;font-size:15px;color:var(--accent);border:2.5px solid var(--accent);border-radius:8px;padding:0 6px;line-height:1.35;letter-spacing:-.02em;background:#fff}
 .grow{flex:1}
 .savechip{font-size:13px;color:var(--muted);white-space:nowrap}
+.cloud-b{background:#fff;border:1.5px solid var(--line);color:var(--accent)}
+@media (max-width:1440px){.cloud-b .cl-t{display:none}}
+@media (min-width:861px) and (max-width:1120px){.brand .bt{display:none}}
+.cloud-load{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#fff;border:1.5px dashed var(--line);border-radius:14px;padding:10px 14px;margin:0 0 12px;font-size:14px;color:var(--muted)}
+.cloud-code{font:800 34px/1.1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.18em;color:var(--accent);background:var(--accent-soft);border-radius:12px;padding:12px 10px;text-align:center;margin:10px 0 8px;user-select:all}
+.cloud-in{width:100%;font:800 26px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.25em;text-transform:uppercase;text-align:center;padding:10px;border:2px solid var(--line);border-radius:12px;margin:8px 0}
+.cloud-note{font-size:13px;color:var(--muted);line-height:1.6}
 .savechip.ok{color:var(--good)}
 
 /* banner */
@@ -1084,7 +1091,7 @@ body,button,input,select,textarea,.timepill,.timepill select{font-family:"Noto S
 
 <header class="top" id="top">
   <div class="wrap row">
-    <a class="brand" href="#" aria-label="回到頂端"><span class="mini" aria-hidden="true"><i style="background:#E21B3C"></i><i style="background:#1368CE"></i><i style="background:#D89E00"></i><i style="background:#26890C"></i></span><span class="kmini">Kahoot</span>題目製作編輯器</a>
+    <a class="brand" href="#" aria-label="回到頂端"><span class="mini" aria-hidden="true"><i style="background:#E21B3C"></i><i style="background:#1368CE"></i><i style="background:#D89E00"></i><i style="background:#26890C"></i></span><span class="kmini">Kahoot</span><span class="bt">題目製作編輯器</span></a>
     <button type="button" class="navmenu" id="navMenu" aria-label="參考連結選單" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <nav class="topnav" aria-label="參考連結"><a href="guide.html" id="guideOpen" target="_blank" rel="noopener">📖 使用說明</a><a href="https://kahoot-tools.github.io/info/#bank" id="bankOpen" target="_blank" rel="noopener">📚 參考題庫</a>
     <a href="https://kahoot-tools.github.io/info/#make-notes" target="_blank" rel="noopener">📋 題目設定注意事項</a>
@@ -1092,6 +1099,7 @@ body,button,input,select,textarea,.timepill,.timepill select{font-family:"Noto S
     <div class="grow"></div>
     <span class="savechip" id="saveChip"></span>
     <div class="dl">
+      <button class="btn btn-ghost cloud-b" id="cloudBtn" hidden title="存到雲端，換電腦也能用取回碼繼續編輯">☁<span class="cl-t"> 雲端存檔</span></button>
       <button class="btn btn-green" id="dlExcel">⬇ <span class="full">下載Excel</span><span class="short">Excel</span></button>
       <button class="btn btn-purple" id="dlZip" disabled title="有上傳圖片時才需要">⬇ <span class="full">Excel+圖片(ZIP)</span><span class="short">ZIP</span></button>
     </div>
@@ -1121,7 +1129,8 @@ body,button,input,select,textarea,.timepill,.timepill select{font-family:"Noto S
   <section class="blk" id="inputBlk">
     <div class="blk-h"><span class="bi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></span><h2>選擇製作方式</h2></div>
     <div class="resume" id="resume" hidden><span id="resumeTxt"></span><button type="button" class="btn btn-purple" id="resumeBtn">回到題目編輯 →</button></div>
-    <div class="privacy"><span class="pv-ic">🔒</span><div><b>安心使用：檔案與題目不會上傳到網路</b><br>上傳的檔案、圖片和題目都只在你的瀏覽器中處理，網站看不到也不會保存；下載後再自行傳給小幫手即可。</div></div>
+    <div class="cloud-load" id="cloudLoad" hidden><span>☁ 之前存過雲端、或換了電腦？</span><button type="button" class="btn btn-ghost" id="cloudLoadBtn">🔑 輸入取回碼繼續編輯</button></div>
+    <div class="privacy"><span class="pv-ic">🔒</span><div id="pvTxt"><b>安心使用：檔案與題目不會上傳到網路</b><br>上傳的檔案、圖片和題目都只在你的瀏覽器中處理，網站看不到也不會保存；下載後再自行傳給小幫手即可。</div></div>
     <div class="modes">
       <button class="mode" data-mode="upload"><span class="mi" style="background:var(--k0)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg></span><span><b>上傳檔案</b><small>Word、PPT、Excel、PDF、圖片、TXT</small></span></button>
       <button class="mode" data-mode="bank"><span class="mi" style="background:#864cbf"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg></span><span><b>挑選題庫</b><small>從婚禮、尾牙題庫勾選現成題目</small></span></button>
@@ -1254,7 +1263,7 @@ body,button,input,select,textarea,.timepill,.timepill select{font-family:"Noto S
     </div>
   </div>
   <p class="disclaimer">此題目製作編輯器供尚未取得帳號權限之使用者方便製作題目和轉檔，與 Kahoot 官方網站上的編輯畫面和功能無法完全相同，若已有註冊帳號或收到帳號，請直接於 Kahoot 後台編輯。預覽畫面僅供參考，實際遊戲畫面請從帳號內查看。</p>
-  <div class="copyright">skyeva / 羿璇（小天）製作　© 2026 skyeva. All rights reserved.<span class="ver">　版本 v2026.12.22a</span></div>
+  <div class="copyright">skyeva / 羿璇（小天）製作　© 2026 skyeva. All rights reserved.<span class="ver">　版本 v2026.12.23a</span></div>
 </footer>
 
 <div class="fbbg" id="fbbg"><div class="fb-panel" role="dialog" aria-modal="true" aria-label="意見反饋">
@@ -3114,7 +3123,7 @@ function focusQuestion(){
   const ta=st.querySelector('textarea[data-f=text]');ta&&ta.focus({preventScroll:true});
 }
 function setView(v,noScroll){
-  S.view=v;
+  S.view=v;try{cloudUI()}catch(e){}
   $('#banner').hidden=v!=='input';$('#inputBlk').hidden=v!=='input';$('#guideBlk').hidden=v!=='input';$('#doneBlk').hidden=v!=='done';
   document.body.classList.remove('sheet');
   const rs=$('#resume');rs.hidden=!(v==='input'&&S.qs.length);if(!rs.hidden)$('#resumeTxt').textContent=`目前已有 ${S.qs.length} 題，可繼續貼上或上傳新的題目（會詢問要加在後面或取代）`;
@@ -3631,13 +3640,16 @@ async function idbSet(v){const db=await idb();return new Promise((res,rej)=>{con
 async function idbGet(){const db=await idb();return new Promise((res,rej)=>{const tx=db.transaction(STORE,'readonly');const r=tx.objectStore(STORE).get('main');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 let saveT;
 let savePending=false;
+function snapshot(){
+    const strip=im=>im?{blob:im.blob,name:im.name,cut:im.cut?{blob:im.cut.blob,name:im.cut.name,st:im.cut.st}:null}:null;
+    return {v:6,setOpen:S.setOpen,gsOpen:S.gsOpen,cur:S.cur,qNo:S.qNo,cover:strip(S.cover),bg:S.bg?{kind:S.bg.kind,name:S.bg.name||'',img:strip(S.bg.img)}:null,optPrefix:S.optPrefix,name:S.name,title:S.title,defTime:S.defTime,editing:S.editing,extraOpen:S.extraOpen,
+      noBgTip:!!S.noBgTip,groups:S.groups||[],
+      qs:S.qs.map(q=>({...q,qimg:strip(q.qimg),aimg:strip(q.aimg),qbg:strip(q.qbg),oimgs:q.oimgs.map(strip),pin:q.pin?{shape:q.pin.shape,img:strip(q.pin.img)}:null})),cloud:S.cloud||null};
+}
 function save(now){
   clearTimeout(saveT);savePending=true;$('#saveChip').textContent='儲存中…';$('#saveChip').classList.remove('ok');
   saveT=setTimeout(async()=>{savePending=false;
-    const strip=im=>im?{blob:im.blob,name:im.name,cut:im.cut?{blob:im.cut.blob,name:im.cut.name,st:im.cut.st}:null}:null;
-    const data={v:6,setOpen:S.setOpen,gsOpen:S.gsOpen,cur:S.cur,qNo:S.qNo,cover:strip(S.cover),bg:S.bg?{kind:S.bg.kind,name:S.bg.name||'',img:strip(S.bg.img)}:null,optPrefix:S.optPrefix,name:S.name,title:S.title,defTime:S.defTime,editing:S.editing,extraOpen:S.extraOpen,
-      noBgTip:!!S.noBgTip,groups:S.groups||[],
-      qs:S.qs.map(q=>({...q,qimg:strip(q.qimg),aimg:strip(q.aimg),qbg:strip(q.qbg),oimgs:q.oimgs.map(strip),pin:q.pin?{shape:q.pin.shape,img:strip(q.pin.img)}:null}))};
+    const data=snapshot();
     let ok=false;
     try{await idbSet(data);ok=true}catch(e){
       try{localStorage.setItem('kahootQEditor',JSON.stringify({...data,qs:data.qs.map(q=>({...q,qimg:null,aimg:null,qbg:null,oimgs:[],pin:null}))}));ok=true}catch(e2){}
@@ -3651,6 +3663,10 @@ async function restore(){
   try{d=await idbGet()}catch(e){}
   if(!d){try{d=JSON.parse(localStorage.getItem('kahootQEditor')||'null')}catch(e){}}
   if(!d) return false;
+  return applySnapshot(d);
+}
+function applySnapshot(d){
+  S.cloud=d.cloud&&d.cloud.code?d.cloud:null;
   S.qNo=d.qNo||'none';S.setOpen=!!d.setOpen;S.gsOpen=!!d.gsOpen;S.cover=d.cover&&d.cover.blob?makeImg(d.cover.blob,d.cover.name):null;S.bg=d.bg&&d.bg.img&&d.bg.img.blob?{kind:d.bg.kind,name:d.bg.name||'',img:makeImg(d.bg.img.blob,d.bg.img.name)}:null;S.optPrefix=d.optPrefix||'none';S.name=d.name||'';S.title=d.title||'';S.defTime=TIMES.includes(d.defTime)?d.defTime:10;S.editing=!!d.editing;S.extraOpen=!!d.extraOpen;
   S.noBgTip=!!d.noBgTip;
   const mk=im=>{if(!im||!im.blob)return null;const o=makeImg(im.blob,im.name);if(im.cut&&im.cut.blob)o.cut={...makeImg(im.cut.blob,im.cut.name),st:im.cut.st};return o};
@@ -3664,6 +3680,77 @@ async function restore(){
   return S.qs.length>0;
 }
 
+/* ================= 雲端草稿（取回碼） ================= */
+// Cloudflare Worker 的網址（cloud/worker.js）；空字串＝不開放雲端存檔
+const CLOUD_API='';
+const cloudOn=()=>!!CLOUD_API;
+const fmtDate=t=>{const d=new Date(t);return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`};
+const blobToData=b=>new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=()=>rej(fr.error);fr.readAsDataURL(b)});
+function dataToBlob(u){const i=u.indexOf(',');const mime=(u.slice(0,i).match(/data:([^;,]+)/)||[])[1]||'application/octet-stream';const bin=atob(u.slice(i+1));const a=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)a[k]=bin.charCodeAt(k);return new Blob([a],{type:mime})}
+// 圖片（Blob）轉成文字才能存上雲端；讀回來再轉回 Blob
+async function packBlobs(o){if(o instanceof Blob)return {__blob:await blobToData(o)};if(Array.isArray(o))return Promise.all(o.map(packBlobs));
+  if(o&&typeof o==='object'){const r={};for(const k of Object.keys(o)){if(k==='url')continue;r[k]=await packBlobs(o[k])}return r}return o}
+function unpackBlobs(o){if(Array.isArray(o))return o.map(unpackBlobs);if(o&&typeof o==='object'){if(typeof o.__blob==='string')return dataToBlob(o.__blob);const r={};for(const k of Object.keys(o))r[k]=unpackBlobs(o[k]);return r}return o}
+async function cloudReq(method,path,body){
+  let r;try{r=await fetch(CLOUD_API.replace(/\/$/,'')+path,{method,headers:body?{'Content-Type':'application/json'}:{},body,cache:'no-store'})}
+  catch(e){throw new Error('連不上雲端，請確認網路後再試一次')}
+  if(r.status===404)throw new Error('找不到這個取回碼，可能打錯了，或已經超過 30 天被刪除');
+  if(r.status===413)throw new Error('題目圖片太多太大（超過 24MB），雲端存不下，請先刪掉或換小一點的圖片');
+  if(r.status===429)throw new Error('輸入錯誤太多次，請 10 分鐘後再試');
+  if(!r.ok)throw new Error('雲端暫時無法使用（'+r.status+'），請稍後再試');
+  return r.json();
+}
+async function cloudSave(asNew){
+  const snap=snapshot();delete snap.cloud;
+  const body=JSON.stringify({kind:'kahoot-editor-draft',v:1,saved:Date.now(),data:await packBlobs(snap)});
+  if(body.length>24*1024*1024)throw new Error('題目圖片太多太大（超過 24MB），雲端存不下，請先刪掉或換小一點的圖片');
+  const res=S.cloud&&S.cloud.code&&!asNew?await cloudReq('PUT','/d/'+S.cloud.code,body):await cloudReq('POST','/d',body);
+  S.cloud={code:res.code,expires:res.expires,saved:Date.now()};save(true);return res;
+}
+async function cloudLoad(code){
+  const d=await cloudReq('GET','/d/'+code);
+  if(!d||d.kind!=='kahoot-editor-draft'||!d.data)throw new Error('這個取回碼的資料讀不出來');
+  const data=unpackBlobs(d.data);revokeAll();applySnapshot(data);
+  S.cloud={code,expires:Date.now()+30*86400e3,saved:d.saved};
+  if(!S.qs.length)S.qs=[newQ({})];
+  S.editing=true;save(true);
+  try{$('#gTitle').value=S.title;renderGMedia();syncGs();$('#bulkTime').value=String(S.defTime);syncSeg()}catch(e){}
+  return d;
+}
+function cloudCodeHTML(code,expires){
+  return `<div class="cloud-code">${esc(code)}</div><div class="cloud-note">保存到 <b>${fmtDate(expires)}</b>（最後一次儲存後 30 天自動刪除）。<br>請記下取回碼，或用 LINE 傳給自己；在任何電腦打開這個網站，按「輸入取回碼繼續編輯」就能接著做。</div>`;
+}
+async function openCloudSave(){
+  if(!S.qs.some(q=>q.text.trim()||q.options.some(Boolean))){toast('還沒有題目可以存');return}
+  const has=S.cloud&&S.cloud.code;
+  const html=has?`<p>這份題目已經存過雲端，取回碼：</p>${cloudCodeHTML(S.cloud.code,S.cloud.expires)}<p class="cloud-note" style="margin-top:8px">按「更新雲端存檔」會用目前的內容覆蓋，取回碼不變。</p>`
+    :`<p>把目前的題目和圖片存到雲端，會得到一組 <b>6 碼取回碼</b>。換電腦或之後再打開網站時，輸入取回碼就能繼續編輯。</p><p class="cloud-note">只有按這個按鈕才會上傳；最後一次儲存後 30 天會自動刪除。知道取回碼的人都能打開這份題目，請不要公開張貼。</p>`;
+  const btns=has?[{label:'取消',value:''},{label:'另存一個新取回碼',value:'new'},{label:'更新雲端存檔',value:'upd',primary:true}]:[{label:'取消',value:''},{label:'☁ 儲存到雲端',value:'upd',primary:true}];
+  const v=await modal('雲端存檔',html,btns);if(!v)return;
+  toast('正在存到雲端…');
+  try{const r=await cloudSave(v==='new');
+    const act=await modal(v==='new'||!has?'已存到雲端':'已更新雲端存檔',cloudCodeHTML(r.code,r.expires),[{label:'複製取回碼',value:'copy'},{label:'好',value:'ok',primary:true}]);
+    if(act==='copy'){try{await navigator.clipboard.writeText(r.code);toast('已複製取回碼 '+r.code)}catch(e){toast('取回碼：'+r.code)}}
+  }catch(e){modal('無法存到雲端',`<p>${esc(e.message)}</p>`,[{label:'好',value:'ok',primary:true}])}
+}
+async function openCloudLoad(pre){
+  window.__cloudIn=pre||'';
+  const v=await modal('輸入取回碼',`<p>輸入存雲端時拿到的 6 碼取回碼：</p><input class="cloud-in" id="cloudIn" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(pre||'')}" placeholder="例如 K7Q2F9">${S.qs.some(q=>q.text.trim()||q.options.some(Boolean))?'<p class="cloud-note">叫出後會取代這個瀏覽器裡目前的題目，建議先下載 Excel 留底。</p>':''}`,
+    [{label:'取消',value:''},{label:'叫出題目',value:'go',primary:true}]);
+  // modal 關掉前先把輸入值記下
+  if(!v)return;
+  const code=(window.__cloudIn||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(code.length!==6){toast('取回碼是 6 個英文或數字');return openCloudLoad(code)}
+  toast('正在從雲端讀取…');
+  try{const d=await cloudLoad(code);setView('edit');toast(`已叫出 ${S.qs.length} 題（${d.saved?fmtDate(d.saved)+' 儲存':''}）`)}
+  catch(e){await modal('叫不出題目',`<p>${esc(e.message)}</p>`,[{label:'好',value:'ok',primary:true}]);}
+}
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='cloudIn'){e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'');window.__cloudIn=e.target.value}});
+document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='cloudIn'&&e.key==='Enter'){e.preventDefault();const b=[...document.querySelectorAll('#mBtns button')].pop();b&&b.click()}});
+function cloudUI(){const on=cloudOn();
+  if(on&&!cloudUI.done){cloudUI.done=1;const t=$('#pvTxt');if(t)t.innerHTML='<b>安心使用：檔案與題目預設不會上傳到網路</b><br>上傳的檔案、圖片和題目都只在你的瀏覽器中處理；只有你按「☁ 雲端存檔」時才會存到雲端，最後一次儲存後 30 天自動刪除。';
+    const sub=document.querySelector('#guideBlk .blk-sub');if(sub)sub.textContent='5 個步驟做好 Kahoot 題目。檔案和題目預設只在你的瀏覽器裡處理；做到一半會自動存草稿，換電腦可以用「☁ 雲端存檔」。'}
+  const b=$('#cloudBtn');if(b)b.hidden=!on||S.view!=='edit';const l=$('#cloudLoad');if(l)l.hidden=!on||S.view!=='input'}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&savePending)save(true)});
 window.addEventListener('pagehide',()=>{if(savePending)save(true)});
 /* ================= 匯出 ================= */
@@ -3852,7 +3939,7 @@ function syncSeg(){if(typeof syncGs==='function'&&$('#gsSum'))syncGs();document.
 $('#clearAll').onclick=async()=>{
   if(!S.qs.length) return;
   if(await modal('清空全部？',`會刪除目前 ${S.qs.length} 題與所有圖片，並清除遊戲標題、封面圖、背景圖和更多設定（題號、選項前綴、答題秒數），此瀏覽器的草稿也會一起清掉，無法復原。`,[{label:'取消',value:false},{label:'清空',value:true,primary:true}])){
-    revokeAll();S.qs=[];S.groups=[];S.cur=0;S.editing=false;
+    revokeAll();S.qs=[];S.groups=[];S.cloud=null;S.cur=0;S.editing=false;
     if(S.cover)URL.revokeObjectURL(S.cover.url);if(S.bg)URL.revokeObjectURL(S.bg.img.url);
     Object.assign(S,{title:'',cover:null,bg:null,qNo:'none',optPrefix:'none',defTime:10,gsOpen:false,setOpen:false,extraOpen:false});
     $('#gTitle').value='';$('#tgen').hidden=true;$('#bulkTime').value='20';renderGMedia();syncSeg();syncGs();
@@ -4522,6 +4609,8 @@ async function openFinish(force){
   setTimeout(()=>{skipName=false;skipCheck=false},3000);
 };
 $('#resumeBtn').onclick=()=>setView('edit');
+$('#cloudBtn').onclick=()=>openCloudSave();
+$('#cloudLoadBtn').onclick=()=>{window.__cloudIn='';openCloudLoad()};
 $('#navMenu').onclick=e=>{e.stopPropagation();const t=$('#top');const o=!t.classList.contains('navopen');t.classList.toggle('navopen',o);$('#navMenu').setAttribute('aria-expanded',o)};
 document.addEventListener('click',e=>{if(!e.target.closest('.topnav,#navMenu'))$('#top').classList.remove('navopen')});
 $('#tboxBtn').onclick=e=>{e.stopPropagation();const t=$('#tbox');const on=!t.classList.contains('open');t.classList.toggle('open',on);$('#tboxBtn').setAttribute('aria-expanded',on)};
@@ -4539,6 +4628,8 @@ syncPh();addEventListener('resize',syncPh);
   $('#gTitle').value=S.title;renderGMedia();syncGs();$('#bulkTime').value=String(S.defTime);syncSeg();
   setView(S.view,true);
   if(had){toast(`已載入上次的編輯進度（${S.qs.length} 題）`,3200);$('#saveChip').textContent='✓ 已載入此瀏覽器的草稿';$('#saveChip').classList.add('ok')}
+  // 網址帶取回碼（?code=K7Q2F9）→ 直接問要不要叫出
+  try{const c=new URLSearchParams(location.search).get('code');if(c&&cloudOn())setTimeout(()=>openCloudLoad(c.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6)),400)}catch(e){}
 })();
 
 </script>
