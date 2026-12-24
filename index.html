@@ -1086,6 +1086,110 @@ body,button,input,select,textarea,.timepill,.timepill select{font-family:"Noto S
 .bgbar span{margin-right:auto;background:rgba(255,255,255,.92);border-radius:6px;padding:5px 10px;font-size:13px;color:#333}
 .bgbar button{border:0;background:#fff;border-radius:6px;height:34px;padding:0 12px;font-size:14px;border:1px solid #d9d4e2;display:inline-flex;align-items:center;gap:5px;cursor:pointer;color:#333}
 .bgbar button svg{width:17px;height:17px}
+
+/* v30：手機版面（比照選項圖片製作：紫色頂列、縮圖列在上、底部工具列） */
+.m-back,.mbar,.m-ttl{display:none}
+@media (max-width:860px){
+  :root{--mh:52px}
+  .top{background:#46178f;backdrop-filter:none;-webkit-backdrop-filter:none}
+  .top .row{height:var(--mh);padding-block:0}
+  .brand,.brand:hover{color:#fff}
+  .brand .kmini{border-color:#fff}
+  .navmenu{background:rgba(255,255,255,.14);border:0;color:#fff;width:38px;height:38px}
+  .topnav{top:100%;left:auto;right:12px;min-width:190px}
+  .topnav a,.tbox-b{padding:9px 12px}
+  .navmenu{order:9}
+  .hdr-act{gap:8px}
+  .hdr-act .mini-btn{height:38px;padding:0 14px;font-size:14px;border:0;border-radius:19px;display:inline-flex;align-items:center;justify-content:center}
+  .hdr-act .mini-btn[hidden]{display:none}
+  .hdr-act #cloudBtn{background:rgba(255,255,255,.14);color:#fff;width:38px;padding:0;font-size:18px}
+  #cloudBtn .cl-t{display:none}
+  .hdr-act .export-btn{background:#fff;color:#46178f}
+  .cl-st.busy{border-color:rgba(255,255,255,.3);border-top-color:#fff}
+  /* 首頁 */
+  .banner{padding:20px 18px;border-radius:18px}
+  .banner h1{font-size:26px;gap:6px 12px}
+  .banner .maker{margin-top:8px}
+  .float.f1{width:34px!important;top:14px!important}.float.f3{display:none}
+  .blk{margin-top:22px}
+  .blk-h h2{font-size:20px}
+  .cloud-load{margin-top:12px;padding:10px 12px;flex-wrap:nowrap}
+  .cloud-load span{flex:1;min-width:0;line-height:1.45}
+  .cloud-load .btn{flex:none;padding:9px 12px;font-size:14px}
+  .cloud-load .cx{display:none}
+  .donecard{padding:22px 14px;margin-top:0}.done-main{width:100%}.done-main .qfix{padding-inline:12px}
+  .done-ic{width:64px;height:64px}.done-ic svg{width:36px;height:36px}
+  /* 匯入說明：手機先收合，點標題展開 */
+  #impBlk .blk-h{cursor:pointer}
+  #impBlk .blk-h::after{content:"";margin-left:auto;margin-right:6px;width:9px;height:9px;border-right:2.5px solid var(--accent);border-bottom:2.5px solid var(--accent);transform:rotate(45deg) translateY(-3px);flex:none}
+  #impBlk.open .blk-h::after{transform:rotate(-135deg) translateY(-2px)}
+  #impBlk:not(.open) .guide{display:none}
+  /* 編輯頁：拿掉外框，整頁滿版 */
+  body.has-editor .brand{display:none}
+  body.has-editor .m-back{display:inline-flex;align-items:center;gap:2px;height:38px;padding:0 10px 0 4px;margin-left:-6px;border:0;border-radius:19px;background:none;color:#fff;font-size:15px;white-space:nowrap}
+  .m-back svg{width:22px;height:22px}
+  body.has-editor #editor{margin:0 -16px}
+  #editor .frame{border:0;border-radius:0;padding:0;margin:0;background:none}
+  #editor .ed-head{padding:8px 16px 0;display:block}
+  #editor .ed-head .backbtn,#editor .ed-head h2{display:none}
+  #editor .blk-h{flex-wrap:nowrap;min-height:34px;margin:0}
+  #editor .blk-h #stat{flex:1;flex-basis:auto;margin:0;overflow:hidden;text-overflow:ellipsis}
+  #editor .clearbtn{padding:5px 10px;font-size:13px}
+  #editor .titlebox{margin:6px 0 0;border-radius:0;background:none;padding:0 16px 10px}
+  #editor .titlerow{flex-wrap:nowrap;gap:8px}
+  #editor .titlerow label,#editor .titlerow .tag{display:none}
+  #editor .titlerow input{min-width:0;height:44px;padding:0 12px;border-width:1.5px}
+  #editor .titlerow .btn{flex:none;height:44px;padding:0 12px;font-size:14px;white-space:nowrap}
+  #editor .gs-toggle{margin-top:8px;padding:8px 12px;font-size:14px;background:#fff}
+  #editor .studio,#editor .studio.side-open{margin:0;gap:0}
+  /* 縮圖列：貼在頂列下方 */
+  #editor .rail{order:0;position:sticky;top:calc(var(--mh) - 1px);bottom:auto;z-index:24;width:100%;margin:0;padding:8px 12px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:#fff;gap:6px;align-items:stretch;scroll-padding:0 60px 0 12px}
+  #thumbs{gap:6px}
+  .titem{width:112px}
+  .thumb{display:flex;align-items:center;gap:6px;height:46px;padding:4px;border-radius:10px;border-width:1.5px}
+  .thumb .tv{width:42px;height:34px;aspect-ratio:auto;border-radius:6px;flex:none}
+  .thumb .tv svg{width:18px;height:18px}
+  .thumb .tt{flex:1;min-width:0;margin:0;min-height:0;font-size:11.5px;line-height:1.3;-webkit-line-clamp:2;word-break:break-all}
+  .thumb .tn{left:2px;top:2px;line-height:16px;padding:0 5px;font-size:11px}
+  .thumb .ttype{left:auto;right:2px;top:auto;bottom:1px;font-size:10px;line-height:14px;padding:0 4px}
+  #editor .tbtns{display:none}
+  .add-q{width:40px!important;border-radius:10px;height:46px;align-self:center;font-size:22px!important}
+  .add-g{margin:0;height:46px;padding:0 10px;font-size:12.5px;white-space:nowrap;align-self:center}
+  .tgrp,.tgrp:first-child{flex-direction:row;align-items:center;justify-content:flex-start;gap:4px;width:auto;height:46px;margin:0;padding:4px 8px;align-self:center;font-size:12.5px}
+  .tgrp .tg-n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:7em;flex:none}
+  .tgrp>*{white-space:nowrap;flex:none}
+  .tgrp-empty{height:46px;margin:0}
+  .selbar{flex-direction:row!important;width:auto!important;height:46px;align-self:center;align-items:center;white-space:nowrap}
+  /* 題目區 */
+  #editor .canvas{margin:0;border-radius:0;padding:12px 16px 16px}
+  #editor .cv-top{display:none}
+  #editor .qbox{margin-top:0}
+  #editor .qbox textarea{padding:14px 14px 24px}
+  #editor .qbox.haspre textarea{padding-left:56px;padding-right:14px}
+  .qbox .cnt{top:auto;bottom:5px;right:10px;font-size:11px}
+  #editor .qmedia .slot{min-height:132px}
+  #editor .qmedia .slot.filled{min-height:0}
+  #editor .qmedia .slot.filled>img{height:auto;max-height:210px;object-fit:contain}
+  #editor .ans{min-height:58px;padding:6px}
+  #editor .ans .shape{width:38px}
+  #editor .ans .shape svg{width:20px;height:20px}
+  #editor .answers{gap:10px}
+  #editor .navbtns{padding:12px 16px 0}
+  #editor .finish{margin:14px 16px 0}
+  #editor .finish-btn{width:100%;justify-content:center;padding:13px}
+  #editor .finish-warn{margin-inline:16px}
+  /* 底部工具列 */
+  body.has-editor .mbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:26;background:#fff;border-top:1px solid var(--line);padding:3px 4px max(3px,env(safe-area-inset-bottom,0px))}
+  .mbar button{border:0;background:none;min-height:48px;padding:0;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:12px;line-height:1.3;color:var(--muted)}
+  .mbar button:active{background:var(--accent-soft);color:var(--accent)}
+  .mbar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .mbar .del{color:#b3392f}
+  body.has-editor.kb .mbar{display:none}
+  body.has-editor{padding-bottom:calc(56px + env(safe-area-inset-bottom,0px))}
+  body.has-editor .toast{bottom:calc(70px + env(safe-area-inset-bottom,0px))}
+  body.has-editor .totop{display:none!important}
+  .copyright{font-size:11px;line-height:1.7}
+}
 </style>
 </head>
 <body>
@@ -1104,6 +1208,7 @@ body,button,input,select,textarea,.timepill,.timepill select{font-family:"Noto S
 
 <header class="top" id="top">
   <div class="wrap row">
+    <button type="button" class="m-back" id="mBack" aria-label="返回繼續識別題目"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>繼續識別</button>
     <a class="brand" href="#" aria-label="回到頂端"><span class="mini" aria-hidden="true"><i style="background:#E21B3C"></i><i style="background:#1368CE"></i><i style="background:#D89E00"></i><i style="background:#26890C"></i></span><span class="kmini">Kahoot</span><span class="bt">題目製作編輯器</span></a>
     <button type="button" class="navmenu" id="navMenu" aria-label="參考連結選單" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <nav class="topnav" aria-label="參考連結"><a href="guide.html" id="guideOpen" target="_blank" rel="noopener">📖 使用說明</a><a href="https://kahoot-tools.github.io/info/#bank" id="bankOpen" target="_blank" rel="noopener">📚 參考題庫</a>
@@ -1142,7 +1247,7 @@ body,button,input,select,textarea,.timepill,.timepill select{font-family:"Noto S
   <section class="blk" id="inputBlk">
     <div class="blk-h"><span class="bi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></span><h2>選擇製作方式</h2></div>
     <div class="resume" id="resume" hidden><span id="resumeTxt"></span><button type="button" class="btn btn-purple" id="resumeBtn">回到題目編輯 →</button></div>
-    <div class="cloud-load" id="cloudLoad" hidden><span>☁ 之前存過雲端、或換了電腦？</span><button type="button" class="btn btn-ghost" id="cloudLoadBtn">🔑 輸入取回碼繼續編輯</button></div>
+    <div class="cloud-load" id="cloudLoad" hidden><span>☁ 之前存過雲端<span class="cx">、或換了電腦</span>？</span><button type="button" class="btn btn-ghost" id="cloudLoadBtn">🔑 輸入取回碼<span class="cx">繼續編輯</span></button></div>
     <div class="privacy"><span class="pv-ic">🔒</span><div id="pvTxt"><b>安心使用：檔案與題目不會上傳到網路</b><br>上傳的檔案、圖片和題目都只在你的瀏覽器中處理，網站看不到也不會保存；下載後再自行傳給小幫手即可。</div></div>
     <div class="modes">
       <button class="mode" data-mode="upload"><span class="mi" style="background:var(--k0)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg></span><span><b>上傳檔案</b><small>Word、PPT、Excel、PDF、圖片、TXT</small></span></button>
@@ -1241,9 +1346,16 @@ body,button,input,select,textarea,.timepill,.timepill select{font-family:"Noto S
     </div>
     <div class="finish-warn" id="finishWarn" hidden></div>
     <div class="finish"><button type="button" class="btn btn-purple finish-btn" id="finishBtn">✓ 編輯完成，去導出 →</button></div>
+    <div class="mbar" id="mbar" role="toolbar" aria-label="這一題的操作">
+      <button type="button" data-m="preview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.600 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>預覽</button>
+      <button type="button" data-m="set"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>設定</button>
+      <button type="button" data-m="time"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.500 2M9 2h6"/></svg><span id="mTime">秒數</span></button>
+      <button type="button" data-m="dup"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>複製</button>
+      <button type="button" class="del" data-m="del"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>刪除</button>
+    </div>
   </section>
 
-  <section class="blk">
+  <section class="blk" id="impBlk">
     <div class="blk-h"><span class="bi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17.5h.01"/></svg></span><h2>匯入說明</h2></div>
     <div class="guide">
       <div class="gcard">
@@ -1276,7 +1388,7 @@ body,button,input,select,textarea,.timepill,.timepill select{font-family:"Noto S
     </div>
   </div>
   <p class="disclaimer">此題目製作編輯器供尚未取得帳號權限之使用者方便製作題目和轉檔，與 Kahoot 官方網站上的編輯畫面和功能無法完全相同，若已有註冊帳號或收到帳號，請直接於 Kahoot 後台編輯。預覽畫面僅供參考，實際遊戲畫面請從帳號內查看。</p>
-  <div class="copyright">skyeva / 羿璇（小天）製作　© 2026 skyeva. All rights reserved.<span class="ver">　版本 v2026.12.23n</span></div>
+  <div class="copyright">skyeva / 羿璇（小天）製作　© 2026 skyeva. All rights reserved.<span class="ver">　版本 v2026.12.24a</span></div>
 </footer>
 
 <div class="fbbg" id="fbbg"><div class="fb-panel" role="dialog" aria-modal="true" aria-label="意見反饋">
@@ -3133,7 +3245,7 @@ window.addEventListener('resize',setHdr);
 function showQuestionTop(){
   const cv=document.querySelector('#stage .canvas');if(!cv) return;
   if(document.activeElement&&document.activeElement.blur) document.activeElement.blur();
-  const y=cv.getBoundingClientRect().top+scrollY-($('#top').offsetHeight+8);window.scrollTo({top:Math.max(0,y),behavior:'smooth'});
+  const y=cv.getBoundingClientRect().top+scrollY-($('#top').offsetHeight+(isRow()?$('#rail').offsetHeight:8));window.scrollTo({top:Math.max(0,y),behavior:'smooth'});
 }
 function focusQuestion(){
   const st=$('#stage');if(!st) return;
@@ -3256,7 +3368,7 @@ function renderRail(){
   const sb=$('#selbar');if(sb){sb.hidden=selIds.size<2;$('#selCount').textContent=selIds.size}
   const on=document.querySelector('.titem.on');
   if(on){const r=$('#rail'),a=on.getBoundingClientRect(),c=r.getBoundingClientRect();
-    if(matchMedia('(max-width:860px)').matches){if(a.left<c.left)r.scrollLeft+=a.left-c.left-8;else if(a.right>c.right)r.scrollLeft+=a.right-c.right+8}
+    if(matchMedia('(max-width:860px)').matches){if(a.left<c.left)r.scrollLeft+=a.left-c.left-8;else if(a.right>c.right-62)r.scrollLeft+=a.right-c.right+62}
     else{if(a.top<c.top)r.scrollTop+=a.top-c.top-8;else if(a.bottom>c.bottom)r.scrollTop+=a.bottom-c.bottom+8}}
 }
 function refreshThumb(i){
@@ -3385,6 +3497,7 @@ function refreshMeta(){
   const ex=$('#exnote');if(ex){const c=composeNote(q);ex.textContent=c?'匯出備註：'+c:''}
   const is=$('#issues');if(is){const a=issuesOf(q);is.textContent=a.length?'⚠ '+a.join('、'):''}
   const cnt=document.querySelector('.qbox .cnt');if(cnt){const ov=overBy(q.text,120);cnt.textContent=ov?`-${ov}`:q.text.length+'/120';cnt.classList.toggle('over',ov>0);cnt.title=ov?`超過 ${ov} 個字元`:''}
+  const mt=$('#mTime');if(mt)mt.textContent=timeLabel(q.time);
   const pill=$('#pill');if(pill)pill.innerHTML='<span class="tic">⏱ </span>'+timeLabel(q.time);
   const sv=$('#sideTimeVal');if(sv)sv.textContent=timeLabel(q.time);
   if(q.type==='slider'){const tr=$('#sTrack');if(tr){const p=sliderPos(q);tr.innerHTML=p===null?'':`<span class="ln" style="left:${p}%"></span><span class="mk" style="left:${p}%">答案 ${esc(q.slider.ans)}</span>`}}
@@ -4694,7 +4807,16 @@ document.addEventListener('keydown',e=>{
 rail.addEventListener('contextmenu',e=>{if(e.target.closest('.thumb'))e.preventDefault()});
 rail.addEventListener('keydown',e=>{const th=e.target.closest('.thumb');if(th&&(e.key==='Enter'||e.key===' ')){e.preventDefault();S.cur=+th.closest('.titem').dataset.i;render();save()}});
 
-$('#backInput').onclick=backToInput;
+$('#backInput').onclick=backToInput;$('#mBack').onclick=backToInput;
+// 手機底部工具列：沿用原本按鈕的動作
+$('#mbar').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m;
+  const t=m==='preview'?$('#stage [data-act="preview"]'):m==='set'?$('#stage [data-side="open"]'):m==='time'?$('#pill'):document.querySelector(`#thumbs [data-tact="${m}"][data-i="${S.cur}"]`);
+  if(t){e.stopPropagation();t.click()}});
+$('#impBlk .blk-h').onclick=()=>$('#impBlk').classList.toggle('open');
+// 手機打字時（鍵盤打開）先收起底部工具列
+const kbEl=e=>e.target.matches&&e.target.matches('textarea,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file])');
+document.addEventListener('focusin',e=>{if(kbEl(e))document.body.classList.add('kb')});
+document.addEventListener('focusout',e=>{if(kbEl(e))document.body.classList.remove('kb')});
 let skipName=false;
 $('#finishBtn').onclick=()=>{
   if(!S.qs.length){toast('還沒有題目');return}
@@ -4725,7 +4847,7 @@ $('#tboxBtn').onclick=e=>{e.stopPropagation();const t=$('#tbox');const on=!t.cla
 document.addEventListener('click',e=>{if(!e.target.closest('#tboxBtn')){$('#tbox').classList.remove('open');$('#tboxBtn').setAttribute('aria-expanded','false')}});
 $('#side').addEventListener('click',e=>{if(e.target.id==='side'&&S.setOpen){S.setOpen=false;openMenu=null;renderSide();document.body.classList.remove('sheet');save()}});
 const TITLE_PH=$('#gTitle').placeholder;
-const syncPh=()=>{$('#gTitle').placeholder=isRow()?'例：快問快答挑戰賽':TITLE_PH};
+const syncPh=()=>{$('#gTitle').placeholder=isRow()?'遊戲標題，例：快問快答挑戰賽':TITLE_PH};
 syncPh();addEventListener('resize',syncPh);
 /* ================= 啟動 ================= */
 (async()=>{
